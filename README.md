@@ -10,8 +10,8 @@ Built for the **Arc + Walrus Challenge**: USDC moves on Arc, and every record is
 |---|---|
 | Live app | _added at deploy_ |
 | Track record | _live app_ `/record` |
-| CallLedger contract (Arc Testnet) | _added at deploy_ |
-| Morse publication (Walrus Testnet) | _added at deploy_ |
+| CallLedger contract (Arc Testnet) | [`0xb0E25B2918C365e87244c58680c3Bb372D73E215`](https://explorer.testnet.arc.io/address/0xb0E25B2918C365e87244c58680c3Bb372D73E215) |
+| Morse publication `roguetrader-calls` (Walrus Testnet) | [`0x80476145…88bd25a`](https://suiscan.xyz/testnet/object/0x80476145be8836fae3ebb49a56c07d8b96381fa50d5f44ded1e3f2c2088bd25a) |
 | Demo video | _added at submission_ |
 
 ---

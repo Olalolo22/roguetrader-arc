@@ -176,7 +176,7 @@ function Ready({
         <p className="text-xs text-fg-3">
           Arc state read from the CallLedger contract ({arc.status}). Raw data:{' '}
           <a className="underline" href={`${arcTestnet.blockExplorers.default.url}/address/${ledgerAddress()}`} target="_blank" rel="noreferrer">
-            ArcScan
+            Arc Explorer
           </a>
           .
         </p>
