@@ -187,6 +187,6 @@ const proof = {
   recallVerification: recallTest
 };
 
-fs.writeFileSync(new URL('../mainnet-proof.json', import.meta.url), JSON.stringify(proof, null, 2));
+fs.writeFileSync(new URL('../docs/total-recall/mainnet-proof.json', import.meta.url), JSON.stringify(proof, null, 2));
 console.log('\nSaved complete proof to mainnet-proof.json!');
 

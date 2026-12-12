@@ -85,7 +85,7 @@ try {
 }
 
 // Update mainnet-proof.json
-const proofPath = new URL('../mainnet-proof.json', import.meta.url);
+const proofPath = new URL('../docs/total-recall/mainnet-proof.json', import.meta.url);
 const currentProof = JSON.parse(fs.readFileSync(proofPath, 'utf8'));
 currentProof.writtenBlobs = [...currentProof.writtenBlobs, ...newBlobs];
 currentProof.totalMemoriesOnMainnet = currentProof.writtenBlobs.length;
