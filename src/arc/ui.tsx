@@ -1,33 +1,82 @@
-/** Small shared pieces for the Arc pages. */
+/** Shared pieces for the Arc pages, in the original RogueTrader look. */
 import type { ReactNode } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import type { Scoreboard } from '../services/callRecord.ts';
 import { suiscanUrl, WALRUS_NETWORK_LABEL } from '../services/morseRead.ts';
+import { useTheme, type Theme } from './theme.ts';
 
-export function Shell({ children }: { children: ReactNode }) {
+type Page = 'check' | 'record' | 'how' | 'verify';
+
+const NAV: Array<{ id: Page; label: string; href: string }> = [
+  { id: 'check', label: 'Check a trade', href: '/' },
+  { id: 'record', label: 'Track record', href: '/record' },
+  { id: 'how', label: 'How it works', href: '/how' }
+];
+
+export function Shell({
+  children,
+  active,
+  wide = false
+}: {
+  children: ReactNode | ((theme: Theme) => ReactNode);
+  active?: Page;
+  wide?: boolean;
+}) {
+  const [theme, toggle] = useTheme();
   return (
-    <div className="min-h-screen bg-page text-fg">
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-          <a href="/" className="text-sm font-medium tracking-tight">
+    <div className="flex min-h-screen flex-col bg-page text-fg">
+      <header className="sticky top-0 z-40 border-b border-line bg-page/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6">
+          <a href="/" className="text-base font-medium tracking-tight text-fg">
             RogueTrader
           </a>
-          <nav className="flex items-center gap-4 text-sm text-fg-2">
-            <a href="/" className="hover:text-fg">Check a trade</a>
-            <a href="/record" className="hover:text-fg">Track record</a>
-            <a href="/how" className="hover:text-fg">How it works</a>
+          <nav className="flex min-w-0 items-center gap-1 overflow-x-auto" aria-label="Primary">
+            {NAV.map((n) => (
+              <a
+                key={n.id}
+                href={n.href}
+                aria-current={active === n.id ? 'page' : undefined}
+                className={`h-8 shrink-0 rounded-lg px-2.5 text-sm leading-8 transition-colors duration-150 sm:px-3 ${
+                  active === n.id ? 'active-surface font-medium text-fg' : 'text-fg-2 hover:text-fg'
+                }`}
+              >
+                {n.label}
+              </a>
+            ))}
           </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <span className="keycap hidden md:inline-flex" title="Payments on Arc Testnet, records via Morse">
+              <span className="live-dot" aria-hidden />
+              Arc Testnet · {WALRUS_NETWORK_LABEL}
+            </span>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-line text-fg-2 transition-colors hover:border-line-2 hover:text-fg"
+            >
+              {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            </button>
+          </div>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-8">{children}</main>
-      <footer className="mx-auto max-w-3xl px-4 pb-10 text-xs text-fg-3">
+      <main className={`mx-auto w-full flex-1 px-4 sm:px-6 ${wide ? 'max-w-6xl' : 'max-w-3xl'} py-8 sm:py-10`}>
+        {typeof children === 'function' ? children(theme) : children}
+      </main>
+      <footer className="mx-auto w-full max-w-6xl border-t border-line px-4 py-6 text-xs text-fg-3 sm:px-6">
         Built for the Arc + Walrus Challenge. Payments in USDC on Arc Testnet. Records on {WALRUS_NETWORK_LABEL} via Morse.
+        Builds on RogueTrader from Total Recall (<a className="underline hover:text-fg" href="/total-recall">original app</a>).
       </footer>
     </div>
   );
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl border border-line bg-card p-5 ${className}`}>{children}</section>;
+  return <section className={`rounded-2xl border border-line bg-card p-5 sm:p-6 ${className}`}>{children}</section>;
+}
+
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return <div className="font-mono text-xs uppercase tracking-wider text-pos">{children}</div>;
 }
 
 export function Tick({ ok, children }: { ok: boolean | null; children: ReactNode }) {
@@ -46,8 +95,8 @@ export function Tick({ ok, children }: { ok: boolean | null; children: ReactNode
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <div>
-      <div className="text-xs text-fg-3">{label}</div>
-      <div className="num text-lg font-medium text-fg">{value}</div>
+      <div className="font-mono text-[11px] uppercase tracking-wider text-fg-3">{label}</div>
+      <div className="num mt-0.5 text-xl font-medium text-fg">{value}</div>
       {hint && <div className="text-xs text-fg-3">{hint}</div>}
     </div>
   );
@@ -60,7 +109,7 @@ export function ScoreStrip({ s }: { s: Scoreboard }) {
       <Stat label="Graded" value={s.graded} hint={s.ungraded ? `${s.ungraded} ungraded` : undefined} />
       <Stat label="Blew up" value={s.blewUp} hint={`${s.survived} survived`} />
       <Stat
-        label="Memory vs no memory"
+        label="Memory vs none"
         value={s.improvementPct === null ? '—' : `${s.improvementPct > 0 ? '+' : ''}${s.improvementPct}%`}
         hint={s.improvementPct === null ? 'needs graded calls' : 'better calibrated (Brier)'}
       />
@@ -78,3 +127,8 @@ export function when(iso: string | number): string {
 export function explorerSuiObject(id: string) {
   return suiscanUrl('object', id);
 }
+
+export const primaryBtn =
+  'group inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-fg px-5 text-sm font-medium text-page shadow-[0_4px_16px_rgba(0,0,0,0.15)] transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
+export const secondaryBtn =
+  'inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-raised/80 px-4 text-sm font-medium text-fg-2 transition-all duration-150 hover:border-line-2 hover:text-fg';

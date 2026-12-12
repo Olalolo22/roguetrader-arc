@@ -1,6 +1,6 @@
 /** Plain-English explainer plus a step-by-step path for reviewers. */
 import { WALRUS_NETWORK_LABEL } from '../services/morseRead.ts';
-import { Card, Shell } from './ui.tsx';
+import { Card, Eyebrow, Shell } from './ui.tsx';
 
 const STEPS: Array<[string, string]> = [
   ['Pay', 'You send 0.05 USDC to the RogueTrader contract on Arc, with a random ID for this check.'],
@@ -13,9 +13,12 @@ const STEPS: Array<[string, string]> = [
 
 export function HowPage() {
   return (
-    <Shell>
+    <Shell active="how">
       <div className="space-y-6">
-        <h1 className="text-2xl font-medium tracking-tight">How it works</h1>
+        <div className="space-y-1">
+          <Eyebrow>How it works</Eyebrow>
+          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">It commits first, then reality keeps score</h1>
+        </div>
         <Card className="space-y-3">
           <ol className="space-y-3">
             {STEPS.map(([title, body], i) => (

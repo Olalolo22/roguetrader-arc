@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { Scoreboard } from '../services/callRecord.ts';
 import { api, type IndexedCallJson } from './api.ts';
-import { Card, ScoreStrip, Shell, when } from './ui.tsx';
+import { Card, Eyebrow, ScoreStrip, Shell, when } from './ui.tsx';
 
 export function RecordPage() {
   const [data, setData] = useState<{ calls: IndexedCallJson[]; scoreboard: Scoreboard } | null>(null);
@@ -13,10 +13,11 @@ export function RecordPage() {
   }, []);
 
   return (
-    <Shell>
+    <Shell active="record">
       <div className="space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-medium tracking-tight">Track record</h1>
+          <Eyebrow>Track record</Eyebrow>
+          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Every call, wins and blow-ups</h1>
           <p className="text-sm text-fg-2">
             Every paid check, locked before the outcome was known. Only calls locked on Arc count. Open any of them to verify it
             from your own browser.
