@@ -19,7 +19,13 @@ import type { Grade, Verdict } from './callRecord.js';
 import { sha256Hex } from './callRecord.js';
 import { readEnv } from './env.js';
 
-export const MORSE_NETWORK = 'testnet' as const;
+/** Walrus/Sui network for the call records. Set MORSE_NETWORK (and VITE_MORSE_NETWORK) to "mainnet" to switch. */
+export const MORSE_NETWORK: 'testnet' | 'mainnet' = readEnv('MORSE_NETWORK') === 'mainnet' ? 'mainnet' : 'testnet';
+export const WALRUS_NETWORK_LABEL = MORSE_NETWORK === 'mainnet' ? 'Walrus Mainnet' : 'Walrus Testnet';
+
+export function suiscanUrl(kind: 'tx' | 'object', id: string): string {
+  return `https://suiscan.xyz/${MORSE_NETWORK}/${kind}/${id}`;
+}
 export const CALLS_COLLECTION = 'calls';
 
 export class MorseCallsError extends Error {

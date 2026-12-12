@@ -21,8 +21,10 @@ import { readEnv } from './env.js';
 import { CALLS_COLLECTION, describeError, MORSE_NETWORK, MorseCallsError, morseEnv } from './morseRead.js';
 
 const CONTENT_TYPE = 'application/json';
-// Testnet epochs are 1 day. 30 keeps the track record readable for a month.
-const UPLOAD = { epochs: 30, deletable: true } as const;
+// Keep each record readable for about a month: testnet epochs are 1 day,
+// mainnet epochs are 2 weeks. MORSE_EPOCHS overrides.
+const EPOCHS = Number(readEnv('MORSE_EPOCHS')) || (MORSE_NETWORK === 'mainnet' ? 2 : 30);
+const UPLOAD = { epochs: EPOCHS, deletable: true } as const;
 
 // ------------------------------------------------------------------ server writes
 

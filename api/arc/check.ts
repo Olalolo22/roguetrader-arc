@@ -7,6 +7,7 @@ import { arcTxUrl, assertRequestId, ArcLedgerError } from '../../src/services/ar
 import { FlowError, lockCall } from '../../src/services/callFlow.js';
 import { serverFlowDeps } from '../../src/services/flowDeps.js';
 import { bodyOf, cors, errorMessage, type ApiRequest, type ApiResponse } from '../_lib/http.js';
+import { suiscanUrl } from '../../src/services/morseRead.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   cors(res, 'POST, OPTIONS');
@@ -38,7 +39,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         morseEntryId: out.morse.entryId,
         verdictSha256: out.morse.sha256,
         suiTx: out.morse.suiDigest,
-        suiTxUrl: `https://suiscan.xyz/testnet/tx/${out.morse.suiDigest}`,
+        suiTxUrl: suiscanUrl('tx', out.morse.suiDigest),
         arcAnchorTx: out.arcAnchorTx,
         arcAnchorTxUrl: arcTxUrl(out.arcAnchorTx)
       }

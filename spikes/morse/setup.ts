@@ -20,7 +20,7 @@ import type { SuiAddress } from "@arcadiasystems/morse-sdk";
 import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
 
-const NETWORK = "testnet" as const;
+const NETWORK = process.env.MORSE_NETWORK?.trim() === "mainnet" ? "mainnet" : "testnet";
 
 function need(name: string): string {
 	const v = process.env[name]?.trim();

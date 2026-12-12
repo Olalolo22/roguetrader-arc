@@ -49,11 +49,11 @@ import type {
 import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
 
-const NETWORK = "testnet" as const;
+const NETWORK = process.env.MORSE_NETWORK?.trim() === "mainnet" ? "mainnet" : "testnet";
 const COLLECTION = "calls";
 const CONTENT_TYPE = "application/json";
 // Testnet epochs are 1 day. 5 keeps spike data around long enough to show it.
-const UPLOAD = { epochs: 5, deletable: true } as const;
+const UPLOAD = { epochs: NETWORK === "mainnet" ? 1 : 5, deletable: true } as const;
 
 // ---------- small helpers ----------
 
@@ -175,7 +175,7 @@ function sampleGrade(callId: string) {
 // ---------- main ----------
 
 async function main() {
-	console.log("RogueTrader x Morse spike (Sui/Walrus testnet)\n");
+	console.log(`RogueTrader x Morse spike (Sui/Walrus ${NETWORK})\n`);
 
 	const config = morseConfig({ network: NETWORK });
 	const client = new SuiGrpcClient({ network: NETWORK, baseUrl: config.rpcUrl });

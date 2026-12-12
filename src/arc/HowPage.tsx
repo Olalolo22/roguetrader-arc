@@ -1,4 +1,5 @@
 /** Plain-English explainer plus a step-by-step path for reviewers. */
+import { WALRUS_NETWORK_LABEL } from '../services/morseRead.ts';
 import { Card, Shell } from './ui.tsx';
 
 const STEPS: Array<[string, string]> = [
@@ -38,7 +39,7 @@ export function HowPage() {
 
         <Card className="space-y-2 text-sm text-fg-2">
           <div className="text-sm font-medium text-fg">What's live and what isn't</div>
-          <p>Live: USDC payments and fingerprints on Arc Testnet, records on Walrus Testnet via Morse, Binance spot prices, NAVI borrow data when available.</p>
+          <p>Live: USDC payments and fingerprints on Arc Testnet, records on {WALRUS_NETWORK_LABEL} via Morse, Binance spot prices, NAVI borrow data when available.</p>
           <p>Honest limits: prices come from one source (Binance), and if it's down a call waits rather than being guessed. Memory starts from labeled seed scenarios. The track record is only days old. Walrus storage is a lease (30 days here), so a record could expire, but it can't be swapped: its fingerprint stays on Arc.</p>
           <p>This builds on RogueTrader from the Total Recall hackathon. New here: Arc payments and anchoring, locking verdicts on Walrus via Morse, automatic grading, and this verify flow.</p>
         </Card>

@@ -1,6 +1,7 @@
 /** Small shared pieces for the Arc pages. */
 import type { ReactNode } from 'react';
 import type { Scoreboard } from '../services/callRecord.ts';
+import { suiscanUrl, WALRUS_NETWORK_LABEL } from '../services/morseRead.ts';
 
 export function Shell({ children }: { children: ReactNode }) {
   return (
@@ -19,7 +20,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8">{children}</main>
       <footer className="mx-auto max-w-3xl px-4 pb-10 text-xs text-fg-3">
-        Testnet build for the Arc + Walrus Challenge. Payments in USDC on Arc Testnet. Records on Walrus Testnet via Morse.
+        Built for the Arc + Walrus Challenge. Payments in USDC on Arc Testnet. Records on {WALRUS_NETWORK_LABEL} via Morse.
       </footer>
     </div>
   );
@@ -75,5 +76,5 @@ export function when(iso: string | number): string {
 }
 
 export function explorerSuiObject(id: string) {
-  return `https://suiscan.xyz/testnet/object/${id}`;
+  return suiscanUrl('object', id);
 }

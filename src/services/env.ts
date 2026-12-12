@@ -10,7 +10,8 @@ const BROWSER: Record<string, string | undefined> = (() => {
     return {
       CALL_LEDGER_ADDRESS: import.meta.env.VITE_CALL_LEDGER_ADDRESS,
       MORSE_PUBLICATION_ID: import.meta.env.VITE_MORSE_PUBLICATION_ID,
-      ARC_RPC_URL: import.meta.env.VITE_ARC_RPC_URL
+      ARC_RPC_URL: import.meta.env.VITE_ARC_RPC_URL,
+      MORSE_NETWORK: import.meta.env.VITE_MORSE_NETWORK
     };
   } catch {
     return {}; // Node: import.meta.env doesn't exist
