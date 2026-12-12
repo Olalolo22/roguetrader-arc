@@ -5,12 +5,12 @@ import {
   computeTradeBrierScores,
   formatOutcomeForWalrus,
   outcomeLedger
-} from '../src/services/outcomeLedger.ts';
+} from '../src/services/outcomeLedger.js';
 import {
   computeRiskCalibration,
   DEFAULT_RISK_POLICY
-} from '../src/services/riskPolicy.ts';
-import { walrusMemory } from '../src/services/walrusMemory.ts';
+} from '../src/services/riskPolicy.js';
+import { walrusMemory } from '../src/services/walrusMemory.js';
 
 test('computeTradeBrierScores calculates exact squared forecast error (f - o)^2', () => {
   const blowup = computeTradeBrierScores(88, 46, 0);

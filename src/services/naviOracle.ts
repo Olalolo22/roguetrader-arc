@@ -1,4 +1,4 @@
-import type { NaviBorrowMetrics } from '../types/index.ts';
+import type { NaviBorrowMetrics } from '../types/index.js';
 
 /**
  * Official NAVI Protocol Mainnet SUI Reserve Move object on Sui.

@@ -3,8 +3,8 @@
  * The public track record: every call, newest first, blow-ups included,
  * with Walrus and Arc fingerprints compared for each.
  */
-import { indexCalls } from '../../src/services/callIndex.ts';
-import { cors, errorMessage, queryParam, type ApiRequest, type ApiResponse } from '../_lib/http.ts';
+import { indexCalls } from '../../src/services/callIndex.js';
+import { cors, errorMessage, queryParam, type ApiRequest, type ApiResponse } from '../_lib/http.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   cors(res, 'GET, OPTIONS');

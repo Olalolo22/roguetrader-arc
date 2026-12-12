@@ -1,5 +1,5 @@
-import type { TatumMarketState } from '../types/index.ts';
-import { fetchLiveNaviSuiMetrics } from './naviOracle.ts';
+import type { TatumMarketState } from '../types/index.js';
+import { fetchLiveNaviSuiMetrics } from './naviOracle.js';
 
 const TATUM_GRAPHQL_URL = 'https://sui-mainnet.gateway.tatum.io/graphql';
 const PUBLIC_SUI_GRAPHQL_URL = 'https://graphql.mainnet.sui.io/graphql';

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { RiskCalibrationPolicy, WalrusMemoryItem } from '../../src/types/index.ts';
+import type { RiskCalibrationPolicy, WalrusMemoryItem } from '../../src/types/index.js';
 import {
   classifyMatchQuality,
   computeRiskCalibration,
@@ -9,7 +9,7 @@ import {
   normalizePolicy,
   parseTradeIntent,
   rankMemoriesLocally
-} from '../../src/services/riskPolicy.ts';
+} from '../../src/services/riskPolicy.js';
 
 interface VercelRequest extends IncomingMessage {
   body: any;

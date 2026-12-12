@@ -7,7 +7,7 @@ import {
   klinesToSamples,
   PriceFeedError,
   symbolFor
-} from '../src/services/priceFeed.ts';
+} from '../src/services/priceFeed.js';
 
 function fakeFetch(handler: (url: string) => { status?: number; body: unknown } | Error) {
   const calls: string[] = [];

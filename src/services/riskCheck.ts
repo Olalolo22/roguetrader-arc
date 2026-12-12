@@ -10,9 +10,9 @@
  * so nothing falls back silently.
  */
 
-import type { NaviBorrowMetrics, WalrusMemoryItem } from '../types/index.ts';
-import { readEnv } from './env.ts';
-import { fetchLiveNaviSuiMetrics } from './naviOracle.ts';
+import type { NaviBorrowMetrics, WalrusMemoryItem } from '../types/index.js';
+import { readEnv } from './env.js';
+import { fetchLiveNaviSuiMetrics } from './naviOracle.js';
 import {
   classifyMatchQuality,
   computeRiskCalibration,
@@ -24,7 +24,7 @@ import {
   rankMemoriesLocally,
   type CalibrationOutcome,
   type ParsedTradeIntent
-} from './riskPolicy.ts';
+} from './riskPolicy.js';
 
 /** Bump when the rules change, so old verdicts stay tied to the rules they used. */
 export const POLICY_VERSION = 'rt-arc-1';

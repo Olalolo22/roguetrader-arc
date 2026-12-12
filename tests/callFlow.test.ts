@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { OnChainCall } from '../src/services/arcLedger.ts';
-import { FlowError, gradeCallFlow, lockCall, type FlowDeps } from '../src/services/callFlow.ts';
-import { recordBytes, sha256Hex, SAMPLE_INTERVAL_MS, type Grade, type PriceSample, type Verdict } from '../src/services/callRecord.ts';
-import type { RiskCheckResult } from '../src/services/riskCheck.ts';
+import type { OnChainCall } from '../src/services/arcLedger.js';
+import { FlowError, gradeCallFlow, lockCall, type FlowDeps } from '../src/services/callFlow.js';
+import { recordBytes, sha256Hex, SAMPLE_INTERVAL_MS, type Grade, type PriceSample, type Verdict } from '../src/services/callRecord.js';
+import type { RiskCheckResult } from '../src/services/riskCheck.js';
 
 const REQ = ('0x' + 'ab'.repeat(32)) as `0x${string}`;
 const T0 = Date.parse('2026-12-10T12:00:00.000Z');

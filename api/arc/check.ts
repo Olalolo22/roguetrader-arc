@@ -3,10 +3,10 @@
  * Call after paying CallLedger.pay(requestId) on Arc. Locks the verdict on
  * Walrus (Morse) before replying, then anchors it on Arc. Refunds on failure.
  */
-import { arcTxUrl, assertRequestId, ArcLedgerError } from '../../src/services/arcLedger.ts';
-import { FlowError, lockCall } from '../../src/services/callFlow.ts';
-import { serverFlowDeps } from '../../src/services/flowDeps.ts';
-import { bodyOf, cors, errorMessage, type ApiRequest, type ApiResponse } from '../_lib/http.ts';
+import { arcTxUrl, assertRequestId, ArcLedgerError } from '../../src/services/arcLedger.js';
+import { FlowError, lockCall } from '../../src/services/callFlow.js';
+import { serverFlowDeps } from '../../src/services/flowDeps.js';
+import { bodyOf, cors, errorMessage, type ApiRequest, type ApiResponse } from '../_lib/http.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   cors(res, 'POST, OPTIONS');

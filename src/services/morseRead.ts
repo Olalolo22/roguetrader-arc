@@ -15,9 +15,9 @@ import {
 import type { Entry, PublicationId } from '@arcadiasystems/morse-sdk';
 import { SuiGrpcClient } from '@mysten/sui/grpc';
 
-import type { Grade, Verdict } from './callRecord.ts';
-import { sha256Hex } from './callRecord.ts';
-import { readEnv } from './env.ts';
+import type { Grade, Verdict } from './callRecord.js';
+import { sha256Hex } from './callRecord.js';
+import { readEnv } from './env.js';
 
 export const MORSE_NETWORK = 'testnet' as const;
 export const CALLS_COLLECTION = 'calls';

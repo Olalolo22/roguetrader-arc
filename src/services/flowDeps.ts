@@ -4,12 +4,12 @@
  */
 
 import type { Hex } from 'viem';
-import { arcServerWriter, readCall } from './arcLedger.ts';
-import type { FlowDeps } from './callFlow.ts';
-import { morseReadContext, readStoredCall } from './morseRead.ts';
-import { morseServerWriter } from './morseWrite.ts';
-import { fetchSpotPrice, fetchWindowSamples, PRICE_SOURCE_ID, SUPPORTED_ASSETS } from './priceFeed.ts';
-import { runRiskCheck } from './riskCheck.ts';
+import { arcServerWriter, readCall } from './arcLedger.js';
+import type { FlowDeps } from './callFlow.js';
+import { morseReadContext, readStoredCall } from './morseRead.js';
+import { morseServerWriter } from './morseWrite.js';
+import { fetchSpotPrice, fetchWindowSamples, PRICE_SOURCE_ID, SUPPORTED_ASSETS } from './priceFeed.js';
+import { runRiskCheck } from './riskCheck.js';
 
 export function serverFlowDeps(): FlowDeps {
   const arc = arcServerWriter();

@@ -4,7 +4,7 @@ import type {
   RecallMatchQuality,
   RiskCalibrationPolicy,
   WalrusMemoryItem
-} from '../types/index.ts';
+} from '../types/index.js';
 import {
   classifyMatchQuality,
   DEFAULT_RISK_POLICY,
@@ -12,7 +12,7 @@ import {
   INITIAL_WALRUS_MEMORIES,
   normalizePolicy,
   rankMemoriesLocally
-} from './riskPolicy.ts';
+} from './riskPolicy.js';
 
 export { INITIAL_WALRUS_MEMORIES };
 

@@ -16,7 +16,7 @@ import {
   sha256Hex,
   type PriceSample,
   type Verdict
-} from '../src/services/callRecord.ts';
+} from '../src/services/callRecord.js';
 
 const T0 = Date.parse('2026-12-10T12:00:00.000Z');
 

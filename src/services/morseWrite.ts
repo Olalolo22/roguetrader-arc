@@ -15,10 +15,10 @@ import type { PublicationId, PublisherCapId } from '@arcadiasystems/morse-sdk';
 import { SuiGrpcClient } from '@mysten/sui/grpc';
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519';
 
-import type { Grade, Verdict } from './callRecord.ts';
-import { recordBytes, sha256Hex } from './callRecord.ts';
-import { readEnv } from './env.ts';
-import { CALLS_COLLECTION, describeError, MORSE_NETWORK, MorseCallsError, morseEnv } from './morseRead.ts';
+import type { Grade, Verdict } from './callRecord.js';
+import { recordBytes, sha256Hex } from './callRecord.js';
+import { readEnv } from './env.js';
+import { CALLS_COLLECTION, describeError, MORSE_NETWORK, MorseCallsError, morseEnv } from './morseRead.js';
 
 const CONTENT_TYPE = 'application/json';
 // Testnet epochs are 1 day. 30 keeps the track record readable for a month.

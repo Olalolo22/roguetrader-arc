@@ -8,8 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.ts",
-    "call": "node --env-file-if-exists=.env scripts/make-call.ts"
+    "test": "node --import ./scripts/resolve-ts.mjs --test tests/*.test.ts",
+    "call": "node --import ./scripts/resolve-ts.mjs --env-file-if-exists=.env scripts/make-call.ts"
   },
   "dependencies": {
     "@arcadiasystems/morse-sdk": "0.12.0",

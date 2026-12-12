@@ -2,7 +2,7 @@ import type {
   RecallMatchQuality,
   RiskCalibrationPolicy,
   WalrusMemoryItem
-} from '../types/index.ts';
+} from '../types/index.js';
 
 export const DEFAULT_RISK_POLICY: RiskCalibrationPolicy = {
   strongMatchThreshold: 0.72,

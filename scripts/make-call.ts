@@ -11,7 +11,7 @@
 import { randomBytes } from 'node:crypto';
 import { createWalletClient, http, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { arcPublicClient, arcTestnet, arcTxUrl, CALL_LEDGER_ABI, ledgerAddress } from '../src/services/arcLedger.ts';
+import { arcPublicClient, arcTestnet, arcTxUrl, CALL_LEDGER_ABI, ledgerAddress } from '../src/services/arcLedger.js';
 
 function need(name: string): string {
   const v = process.env[name]?.trim();

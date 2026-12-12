@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { TatumSuiService } from '../src/services/tatumSui.ts';
-import handler from '../api/x402/check.ts';
+import { TatumSuiService } from '../src/services/tatumSui.js';
+import handler from '../api/x402/check.js';
 
 function runHandler(headers: Record<string, string>, body?: unknown) {
   return new Promise<{ statusCode: number; payload: any }>(resolve => {

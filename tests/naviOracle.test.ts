@@ -6,7 +6,7 @@ import {
   NAVI_SUI_RESERVE_OBJECT_ID,
   parseDefiLlamaNaviPool,
   parseNaviMoveReserveJson
-} from '../src/services/naviOracle.ts';
+} from '../src/services/naviOracle.js';
 
 test('parseNaviMoveReserveJson accurately decodes NAVI Ray 1e27 Move ReserveData JSON', () => {
   // Exact Move field structure from NAVI Protocol Mainnet SUI Reserve object

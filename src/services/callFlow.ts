@@ -10,9 +10,9 @@
  */
 
 import type { Hex } from 'viem';
-import type { OnChainCall } from './arcLedger.ts';
-import { buildVerdict, gradeCall as gradeVerdict, outcomeToContract, type Grade, type PriceSample, type Side, type Verdict } from './callRecord.ts';
-import type { RiskCheckResult } from './riskCheck.ts';
+import type { OnChainCall } from './arcLedger.js';
+import { buildVerdict, gradeCall as gradeVerdict, outcomeToContract, type Grade, type PriceSample, type Side, type Verdict } from './callRecord.js';
+import type { RiskCheckResult } from './riskCheck.js';
 
 export interface FlowDeps {
   readCall(requestId: Hex): Promise<OnChainCall>;

@@ -3,10 +3,10 @@
  * Anyone can trigger grading once a call's window has closed. Safe to repeat:
  * a graded call is returned as-is, a half-finished one is completed.
  */
-import { arcTxUrl, assertRequestId, ArcLedgerError } from '../../src/services/arcLedger.ts';
-import { FlowError, gradeCallFlow } from '../../src/services/callFlow.ts';
-import { serverFlowDeps } from '../../src/services/flowDeps.ts';
-import { bodyOf, cors, errorMessage, type ApiRequest, type ApiResponse } from '../_lib/http.ts';
+import { arcTxUrl, assertRequestId, ArcLedgerError } from '../../src/services/arcLedger.js';
+import { FlowError, gradeCallFlow } from '../../src/services/callFlow.js';
+import { serverFlowDeps } from '../../src/services/flowDeps.js';
+import { bodyOf, cors, errorMessage, type ApiRequest, type ApiResponse } from '../_lib/http.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   cors(res, 'POST, OPTIONS');

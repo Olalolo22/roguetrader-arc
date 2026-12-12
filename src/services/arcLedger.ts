@@ -17,7 +17,7 @@ import {
   type PublicClient
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { readEnv } from './env.ts';
+import { readEnv } from './env.js';
 
 export const arcTestnet = defineChain({
   id: 5042002,

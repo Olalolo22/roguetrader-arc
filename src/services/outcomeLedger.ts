@@ -3,8 +3,8 @@ import type {
   ResolvedTradeOutcome,
   TradeOutcomeRecord,
   WalrusMemoryItem
-} from '../types/index.ts';
-import { walrusMemory } from './walrusMemory.ts';
+} from '../types/index.js';
+import { walrusMemory } from './walrusMemory.js';
 
 const OUTCOMES_STORAGE_KEY = 'roguetrader-live-outcomes-v1';
 

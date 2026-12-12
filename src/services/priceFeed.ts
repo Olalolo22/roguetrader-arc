@@ -9,7 +9,7 @@
  * HIGH for shorts, so short spikes inside a candle are not missed.
  */
 
-import type { PriceSample, Side } from './callRecord.ts';
+import type { PriceSample, Side } from './callRecord.js';
 
 export const PRICE_SOURCE_ID = 'binance-spot-5m (data-api.binance.vision)';
 const BASE = 'https://data-api.binance.vision/api/v3';

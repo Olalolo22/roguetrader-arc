@@ -7,8 +7,8 @@ import {
   parseTradeIntent,
   rankMemoriesLocally,
   scoreMemoryRelevance
-} from '../src/services/riskPolicy.ts';
-import handler from '../api/x402/check.ts';
+} from '../src/services/riskPolicy.js';
+import handler from '../api/x402/check.js';
 
 test('Known Sui preset queries classify as STRONG_MATCH with expected memories', () => {
   const cases = [

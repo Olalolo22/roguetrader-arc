@@ -4,9 +4,9 @@
  */
 
 import type { Hex } from 'viem';
-import { readCall, type OnChainCall } from './arcLedger.ts';
-import { scoreboard, type Grade, type Scoreboard, type Verdict } from './callRecord.ts';
-import { listCallEntryIds, morseReadContext, readStoredCall, type MorseReadContext } from './morseRead.ts';
+import { readCall, type OnChainCall } from './arcLedger.js';
+import { scoreboard, type Grade, type Scoreboard, type Verdict } from './callRecord.js';
+import { listCallEntryIds, morseReadContext, readStoredCall, type MorseReadContext } from './morseRead.js';
 
 export interface IndexedCall {
   entryId: number;

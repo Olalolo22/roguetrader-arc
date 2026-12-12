@@ -3,10 +3,10 @@
  * Grades every call whose window has closed. Run every 15 minutes by the
  * GitHub Actions workflow in .github/workflows/grade-due.yml.
  */
-import { FlowError, gradeCallFlow } from '../../src/services/callFlow.ts';
-import { indexCalls } from '../../src/services/callIndex.ts';
-import { serverFlowDeps } from '../../src/services/flowDeps.ts';
-import { errorMessage, type ApiRequest, type ApiResponse } from '../_lib/http.ts';
+import { FlowError, gradeCallFlow } from '../../src/services/callFlow.js';
+import { indexCalls } from '../../src/services/callIndex.js';
+import { serverFlowDeps } from '../../src/services/flowDeps.js';
+import { errorMessage, type ApiRequest, type ApiResponse } from '../_lib/http.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   const secret = process.env.CRON_SECRET?.trim();

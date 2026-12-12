@@ -3,11 +3,11 @@
  * Free. Tells the user what will be checked, the live price and the fee, so
  * they never pay for a trade that can't be graded.
  */
-import { arcPublicClient, arcTestnet, CALL_LEDGER_ABI, ledgerAddress } from '../../src/services/arcLedger.ts';
-import { fetchSpotPrice, PRICE_SOURCE_ID, SUPPORTED_ASSETS } from '../../src/services/priceFeed.ts';
-import { parseTradeIntent } from '../../src/services/riskPolicy.ts';
-import { DEFAULT_WINDOW_MS } from '../../src/services/callRecord.ts';
-import { cors, errorMessage, queryParam, type ApiRequest, type ApiResponse } from '../_lib/http.ts';
+import { arcPublicClient, arcTestnet, CALL_LEDGER_ABI, ledgerAddress } from '../../src/services/arcLedger.js';
+import { fetchSpotPrice, PRICE_SOURCE_ID, SUPPORTED_ASSETS } from '../../src/services/priceFeed.js';
+import { parseTradeIntent } from '../../src/services/riskPolicy.js';
+import { DEFAULT_WINDOW_MS } from '../../src/services/callRecord.js';
+import { cors, errorMessage, queryParam, type ApiRequest, type ApiResponse } from '../_lib/http.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   cors(res, 'GET, OPTIONS');
