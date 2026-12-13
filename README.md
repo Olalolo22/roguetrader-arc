@@ -69,7 +69,7 @@ Neither one is decoration. Take either away and the product stops working.
 
 **Live**
 - USDC payments, verdict fingerprints and grades on Arc Testnet
-- Records on Walrus Testnet through Morse
+- Records on Walrus Mainnet through Morse
 - Prices from Binance spot (5-minute candles)
 - NAVI borrow data, when available
 
@@ -78,7 +78,7 @@ Neither one is decoration. Take either away and the product stops working.
 - **Sampled prices.** Grading uses each candle's low (longs) or high (shorts), so short spikes count. Anything outside those candles isn't seen.
 - **Seed memory.** The memory of past blow-ups starts from labeled seed scenarios carried over from the original RogueTrader.
 - **A young track record.** It's only days old, so the record shows the real count without padding.
-- **Storage is a lease.** Walrus storage is paid for a set time (30 days on testnet here), and Morse requires blobs to be deletable. A record could disappear, but it can't be swapped: the fingerprint on Arc stays, and the Verify page would show the record missing.
+- **Storage is a lease.** Walrus storage is paid for a set time, and Morse requires blobs to be deletable. A record could disappear, but it can't be swapped: the fingerprint on Arc stays, and the Verify page would show the record missing.
 - **Trusted operator.** The RogueTrader server writes the records and triggers the grades. What it can't do is change a verdict after locking it, grade early, or hide a call. Anyone can check all three.
 
 ---
