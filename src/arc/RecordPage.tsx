@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { Scoreboard } from '../services/callRecord.ts';
 import { api, type IndexedCallJson } from './api.ts';
-import { Card, ScoreStrip, Shell, when } from './ui.tsx';
+import { Card, NoMatchNote, ScoreStrip, Shell, when } from './ui.tsx';
 
 export function RecordPage() {
   const [data, setData] = useState<{ calls: IndexedCallJson[]; scoreboard: Scoreboard } | null>(null);
@@ -21,12 +21,22 @@ export function RecordPage() {
             Every paid check, locked before the outcome was known. Only calls locked on Arc count. Open any of them to verify it
             from your own browser.
           </p>
+          <p className="text-sm text-fg-2">
+            Want more history? The{' '}
+            <a className="underline hover:text-fg" href="/replay">
+              30-day replay
+            </a>{' '}
+            runs the same rules over past prices. It’s kept separate and never counted here.
+          </p>
         </div>
         {error && <Card><p className="text-sm text-neg">Couldn't load the record: {error}</p></Card>}
         {!data && !error && <Card><p className="text-sm text-fg-3">Loading…</p></Card>}
         {data && (
           <>
-            <Card><ScoreStrip s={data.scoreboard} /></Card>
+            <Card className="space-y-4">
+              <ScoreStrip s={data.scoreboard} />
+              <NoMatchNote />
+            </Card>
             <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
               {data.calls.length === 0 && <p className="p-5 text-sm text-fg-3">No calls yet.</p>}
               {data.calls.map((c) => {

@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "node --import ./scripts/resolve-ts.mjs --test tests/*.test.ts",
-    "call": "node --import ./scripts/resolve-ts.mjs --env-file-if-exists=.env scripts/make-call.ts"
+    "call": "node --import ./scripts/resolve-ts.mjs --env-file-if-exists=.env scripts/make-call.ts",
+    "replay": "node --import ./scripts/resolve-ts.mjs scripts/replay.ts"
   },
   "dependencies": {
     "@arcadiasystems/morse-sdk": "0.12.0",

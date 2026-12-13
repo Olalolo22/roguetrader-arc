@@ -8,11 +8,12 @@ import type { Hex } from 'viem';
 import { ArrowRight, Database, Pause, Play, ShieldCheck } from 'lucide-react';
 import type { Scoreboard } from '../services/callRecord.ts';
 import { arcTestnet, ledgerAddress } from '../services/arcLedger.ts';
+import type { ReplayFile } from '../services/replay.ts';
 import { readEnv } from '../services/env.ts';
 import { suiscanUrl, WALRUS_NETWORK_LABEL } from '../services/morseRead.ts';
 import { api, ApiError, type IndexedCallJson, type LockedResponse, type Quote, type RefundInfo } from './api.ts';
 import { ArcMascot } from './ArcMascot.tsx';
-import { Card, primaryBtn, ScoreStrip, secondaryBtn, Shell, short, when } from './ui.tsx';
+import { Card, NoMatchNote, primaryBtn, ScoreStrip, secondaryBtn, Shell, short, when } from './ui.tsx';
 import { newRequestId, payForCheck } from './wallet.ts';
 
 const EXAMPLES = ['Long SUI 10x', 'Short BTC 5x', 'Long ETH 8x', 'Long CETUS on social spike, 5x'];
@@ -76,6 +77,7 @@ export function CheckPage() {
   const [score, setScore] = useState<Scoreboard | null>(null);
   const [latest, setLatest] = useState<IndexedCallJson | null>(null);
   const [latestGraded, setLatestGraded] = useState<IndexedCallJson | null>(null);
+  const [replay, setReplay] = useState<ReplayFile['summary'] | null>(null);
   const [beat, setBeat] = useState(0);
   const [auto, setAuto] = useState(() => !reducedMotion());
 
@@ -88,6 +90,10 @@ export function CheckPage() {
         setLatestGraded(r.calls.find((c) => c.requestId && c.grade && c.grade.outcome !== 'ungraded') ?? null);
       })
       .catch(() => setScore(null));
+    fetch('/replay/replay.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: ReplayFile | null) => setReplay(j?.kind === 'roguetrader.replay' ? j.summary : null))
+      .catch(() => setReplay(null));
   }, []);
 
   useEffect(() => {
@@ -152,6 +158,24 @@ export function CheckPage() {
                 remembers, locks its verdict on Walrus and Arc, then grades itself against the real price when the
                 window ends. Wins and blow-ups stay on the record.
               </p>
+
+              {replay && replay.graded > 0 && (
+                <a
+                  href="/replay"
+                  className="block max-w-xl rounded-xl border border-line-2 bg-card p-4 transition-colors hover:border-fg-3"
+                >
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="num text-3xl font-medium tracking-tight text-fg">
+                      {replay.blewUpAtAsked} → {replay.blewUpAtCap}
+                    </span>
+                    <span className="text-sm text-fg-2">blow-ups, as asked vs at RogueTrader’s cap</span>
+                  </div>
+                  <p className="mt-1 text-xs text-fg-3">
+                    From a 30-day replay of these rules on real prices ({replay.graded.toLocaleString()} windows). A replay, not the
+                    live record. See how it was run.
+                  </p>
+                </a>
+              )}
 
               {score && (
                 <p className="text-sm text-fg-2">
@@ -229,7 +253,7 @@ export function CheckPage() {
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-fg-3">Supported: SUI, CETUS, WAL, DEEP, BTC, ETH, SOL. The quote is free.</p>
+              <p className="text-xs text-fg-3">Supported: SUI, CETUS, WAL, BTC, ETH, SOL. The quote is free.</p>
             </Card>
 
             {(phase.kind === 'quoted' || phase.kind === 'paying' || phase.kind === 'locking') && (
@@ -404,6 +428,7 @@ export function CheckPage() {
                 </a>
               </div>
               {score ? <ScoreStrip s={score} /> : <p className="text-sm text-fg-3">Loading the record…</p>}
+              <NoMatchNote />
             </Card>
             {latestGraded?.requestId && latestGraded.grade && (
               <a
@@ -512,6 +537,9 @@ function VerdictCard({ res, payTxUrl }: { res: LockedResponse; payTxUrl: string 
         <Field label="Survives">
           <span className="num">{v.confidenceWithMemory}%</span>
           <div className="text-xs text-fg-3">{v.confidenceWithout}% without memory</div>
+          {v.matchedMemoryIds.length === 0 && (
+            <div className="text-xs text-fg-3">No remembered blow-up matched, so this is a “nothing matched” flag, not a forecast.</div>
+          )}
         </Field>
         <Field label="Danger line">
           <span className="num">${v.dangerLine}</span>
