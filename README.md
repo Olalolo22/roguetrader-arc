@@ -8,10 +8,10 @@ Built for the **Arc + Walrus Challenge**: USDC moves on Arc, and every record is
 
 | | |
 |---|---|
-| Live app | _added at deploy_ |
-| Track record | _live app_ `/record` |
+| Live app | [roguetrader-arc.vercel.app](https://roguetrader-arc.vercel.app) |
+| Track record | [roguetrader-arc.vercel.app/record](https://roguetrader-arc.vercel.app/record) |
 | CallLedger contract (Arc Testnet) | [`0xb0E25B2918C365e87244c58680c3Bb372D73E215`](https://explorer.testnet.arc.io/address/0xb0E25B2918C365e87244c58680c3Bb372D73E215) |
-| Morse publication `roguetrader-calls` (Walrus Testnet) | [`0x80476145…88bd25a`](https://suiscan.xyz/testnet/object/0x80476145be8836fae3ebb49a56c07d8b96381fa50d5f44ded1e3f2c2088bd25a) |
+| Morse publication `roguetrader-calls` (Walrus Mainnet) | [`0x0027a8ac…b2ddcba`](https://suiscan.xyz/mainnet/object/0x0027a8acf2c5b7c7d9b9c842eaed4dce6ecf520eaeeecdfb07da10d4db2ddcba) |
 | Demo video | _added at submission_ |
 
 ---
