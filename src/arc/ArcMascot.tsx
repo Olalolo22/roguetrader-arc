@@ -7,7 +7,8 @@ import type { Scoreboard } from '../services/callRecord.ts';
 import { WALRUS_NETWORK_LABEL } from '../services/morseRead.ts';
 import type { Theme } from './theme.ts';
 
-const SRC = { dark: '/mascot/walrus-sentinel-2.png', light: '/mascot/walrus-sentinel-light-1.png' };
+// 512px WebP (~5% of the old 1024px PNGs) so the home page loads on slow connections.
+const SRC = { dark: '/mascot/walrus-sentinel-2.webp', light: '/mascot/walrus-sentinel-light-1.webp' };
 
 function Chip({
   title,

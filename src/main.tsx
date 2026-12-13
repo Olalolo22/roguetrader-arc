@@ -1,8 +1,9 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Hex } from 'viem'
 import './index.css'
-import App from './App.tsx'
+// The original Sui app is big, so it only loads when someone opens /total-recall.
+const App = lazy(() => import('./App.tsx'))
 import { CheckPage } from './arc/CheckPage.tsx'
 import { HowPage } from './arc/HowPage.tsx'
 import { RecordPage } from './arc/RecordPage.tsx'
@@ -16,7 +17,12 @@ function Route() {
   if (path === '/record') return <RecordPage />
   if (path === '/how') return <HowPage />
   if (path === '/replay') return <ReplayPage />
-  if (path === '/total-recall') return <App /> // the original Sui/x402 version
+  if (path === '/total-recall')
+    return (
+      <Suspense fallback={null}>
+        <App />
+      </Suspense>
+    ) // the original Sui/x402 version
   return <CheckPage />
 }
 
