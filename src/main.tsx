@@ -6,6 +6,7 @@ import App from './App.tsx'
 import { CheckPage } from './arc/CheckPage.tsx'
 import { HowPage } from './arc/HowPage.tsx'
 import { RecordPage } from './arc/RecordPage.tsx'
+import { ReplayPage } from './arc/ReplayPage.tsx'
 import { VerifyPage } from './arc/VerifyPage.tsx'
 
 function Route() {
@@ -14,6 +15,7 @@ function Route() {
   if (verify) return <VerifyPage requestId={verify[1].toLowerCase() as Hex} />
   if (path === '/record') return <RecordPage />
   if (path === '/how') return <HowPage />
+  if (path === '/replay') return <ReplayPage />
   if (path === '/total-recall') return <App /> // the original Sui/x402 version
   return <CheckPage />
 }

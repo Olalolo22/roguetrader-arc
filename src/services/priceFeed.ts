@@ -123,3 +123,46 @@ export async function fetchWindowSamples(
   }
   return out;
 }
+
+/** One 5-minute candle with the prices the replay needs. */
+export interface Candle {
+  at: number; // open time, ms
+  open: number;
+  high: number;
+  low: number;
+}
+
+export function klinesToCandles(rows: unknown): Candle[] {
+  if (!Array.isArray(rows)) throw new PriceFeedError('price source gave a non-list for candles');
+  return rows.map((row, i) => {
+    if (!Array.isArray(row) || row.length < 5) throw new PriceFeedError(`candle ${i} has an unexpected shape`);
+    const c = { at: Number(row[0]), open: Number(row[1]), high: Number(row[2]), low: Number(row[3]) };
+    if (!Number.isFinite(c.at) || !(c.open > 0) || !(c.high > 0) || !(c.low > 0)) {
+      throw new PriceFeedError(`candle ${i} has an unusable time or price`);
+    }
+    return c;
+  });
+}
+
+/** Every 5-minute candle in [startMs, endMs], for long ranges (the replay). */
+export async function fetchCandles(
+  asset: string,
+  startMs: number,
+  endMs: number,
+  fetchImpl: FetchLike = fetch as unknown as FetchLike
+): Promise<Candle[]> {
+  if (!(endMs > startMs)) throw new RangeError('endMs must be after startMs');
+  const symbol = symbolFor(asset);
+  const out: Candle[] = [];
+  let cursor = startMs;
+  for (let page = 0; page < 200 && cursor <= endMs; page++) {
+    const url =
+      `${BASE}/klines?symbol=${symbol}&interval=5m` +
+      `&startTime=${Math.floor(cursor)}&endTime=${Math.floor(endMs)}&limit=1000`;
+    const candles = klinesToCandles(await getJson(url, fetchImpl, 15000));
+    if (candles.length === 0) break;
+    out.push(...candles);
+    cursor = candles[candles.length - 1].at + CANDLE_MS;
+  }
+  return out;
+}

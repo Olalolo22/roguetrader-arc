@@ -1,0 +1,32 @@
+name: Run the 30-day replay
+
+# Runs today's rules over the last 30 days of Binance prices and commits
+# public/replay/replay.json. Nothing is paid, stored on Walrus or locked on Arc.
+on:
+  workflow_dispatch:
+  push:
+    branches: [replay-section]
+    paths-ignore: ["public/replay/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run replay
+      - name: Commit the replay file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/replay/replay.json
+          git diff --cached --quiet && exit 0
+          git commit -m "replay: refresh public/replay/replay.json"
+          git push

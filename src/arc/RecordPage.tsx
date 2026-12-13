@@ -21,6 +21,13 @@ export function RecordPage() {
             Every paid check, locked before the outcome was known. Only calls locked on Arc count. Open any of them to verify it
             from your own browser.
           </p>
+          <p className="text-sm text-fg-2">
+            Want more history? The{' '}
+            <a className="underline hover:text-fg" href="/replay">
+              30-day replay
+            </a>{' '}
+            runs the same rules over past prices. It’s kept separate and never counted here.
+          </p>
         </div>
         {error && <Card><p className="text-sm text-neg">Couldn't load the record: {error}</p></Card>}
         {!data && !error && <Card><p className="text-sm text-fg-3">Loading…</p></Card>}

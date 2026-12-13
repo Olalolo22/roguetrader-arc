@@ -5,11 +5,12 @@ import type { Scoreboard } from '../services/callRecord.ts';
 import { suiscanUrl, WALRUS_NETWORK_LABEL } from '../services/morseRead.ts';
 import { useTheme, type Theme } from './theme.ts';
 
-type Page = 'check' | 'record' | 'how' | 'verify';
+type Page = 'check' | 'record' | 'replay' | 'how' | 'verify';
 
 const NAV: Array<{ id: Page; label: string; href: string }> = [
   { id: 'check', label: 'Check a trade', href: '/' },
   { id: 'record', label: 'Track record', href: '/record' },
+  { id: 'replay', label: '30-day replay', href: '/replay' },
   { id: 'how', label: 'How it works', href: '/how' }
 ];
 
