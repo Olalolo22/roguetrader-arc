@@ -17,13 +17,22 @@ function injected(): Eip1193 {
 
 const CHAIN_HEX = `0x${arcTestnet.id.toString(16)}`;
 
+function isUnknownChainError(err: unknown): boolean {
+  const e = err as { code?: number; message?: string; data?: { originalError?: { code?: number } } };
+  return (
+    e?.code === 4902 ||
+    e?.data?.originalError?.code === 4902 ||
+    /unrecognized chain|4902|unknown chain/i.test(e?.message ?? '')
+  );
+}
+
 async function ensureArc(eth: Eip1193): Promise<void> {
   const current = (await eth.request({ method: 'eth_chainId' })) as string;
   if (current?.toLowerCase() === CHAIN_HEX) return;
   try {
     await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_HEX }] });
   } catch (err) {
-    if ((err as { code?: number }).code !== 4902) throw err;
+    if (!isUnknownChainError(err)) throw err;
     await eth.request({
       method: 'wallet_addEthereumChain',
       params: [
@@ -36,6 +45,14 @@ async function ensureArc(eth: Eip1193): Promise<void> {
         }
       ]
     });
+    const afterAdd = (await eth.request({ method: 'eth_chainId' })) as string;
+    if (afterAdd?.toLowerCase() !== CHAIN_HEX) {
+      await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_HEX }] });
+    }
+  }
+  const finalChain = (await eth.request({ method: 'eth_chainId' })) as string;
+  if (finalChain?.toLowerCase() !== CHAIN_HEX) {
+    throw new Error('Please switch your wallet to Arc Testnet (chain 5042002, RPC https://rpc.testnet.arc.io) and try again.');
   }
 }
 
@@ -58,6 +75,22 @@ export async function payForCheck(
   onStep('Switching to Arc Testnet');
   await ensureArc(eth);
 
+  const pub = arcPublicClient();
+  let gas = 150_000n;
+  try {
+    const est = await pub.estimateContractGas({
+      account: payer,
+      address: ledger,
+      abi: CALL_LEDGER_ABI,
+      functionName: 'pay',
+      args: [requestId],
+      value: feeWei
+    });
+    gas = (est * 125n) / 100n;
+  } catch {
+    // Keep safe fixed ceiling if public estimation fails transiently.
+  }
+
   const wallet = createWalletClient({ account: payer, chain: arcTestnet, transport: custom(eth) });
   onStep('Confirm the payment in your wallet');
   const txHash = await wallet.writeContract({
@@ -65,10 +98,11 @@ export async function payForCheck(
     abi: CALL_LEDGER_ABI,
     functionName: 'pay',
     args: [requestId],
-    value: feeWei
+    value: feeWei,
+    gas
   });
   onStep('Waiting for Arc to confirm the payment');
-  const receipt = await arcPublicClient().waitForTransactionReceipt({ hash: txHash });
+  const receipt = await pub.waitForTransactionReceipt({ hash: txHash });
   if (receipt.status !== 'success') throw new Error(`Payment reverted: ${arcTxUrl(txHash)}`);
   return { txHash, txUrl: arcTxUrl(txHash), payer };
 }
