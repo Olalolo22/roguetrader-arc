@@ -10,9 +10,16 @@ Built for the **Arc + Walrus Challenge**: USDC moves on Arc, and every record is
 |---|---|
 | Live app | [roguetrader-arc.vercel.app](https://roguetrader-arc.vercel.app) |
 | Track record | [roguetrader-arc.vercel.app/record](https://roguetrader-arc.vercel.app/record) |
+| 30-day replay (kept separate) | [roguetrader-arc.vercel.app/replay](https://roguetrader-arc.vercel.app/replay) |
 | CallLedger contract (Arc Testnet) | [`0xb0E25B2918C365e87244c58680c3Bb372D73E215`](https://explorer.testnet.arc.io/address/0xb0E25B2918C365e87244c58680c3Bb372D73E215) |
 | Morse publication `roguetrader-calls` (Walrus Mainnet) | [`0x0027a8ac…b2ddcba`](https://suiscan.xyz/mainnet/object/0x0027a8acf2c5b7c7d9b9c842eaed4dce6ecf520eaeeecdfb07da10d4db2ddcba) |
 | Demo video | _added at submission_ |
+
+## Where it stands (13 Dec 2026)
+
+- **30 real paid checks** are locked: SUI 9, BTC 5, ETH 5, SOL 5, CETUS 3, WAL 3. All 30 Walrus records match the fingerprints stamped on Arc.
+- They grade themselves against real prices as their 6-hour windows close, from about 00:00 UTC on 14 Dec. Wins and blow-ups both stay on the record.
+- **In a 30-day replay on real prices, the cap cut blow-ups from 145 to 12** (5,760 windows). The replay is explained below and never mixed into the live record.
 
 ---
 
@@ -65,6 +72,25 @@ Neither one is decoration. Take either away and the product stops working.
 
 ---
 
+## The 30-day replay (not the live record)
+
+A handful of live calls can't show how the rules behave, so the [replay](https://roguetrader-arc.vercel.app/replay) runs today's rules over the last 30 days of real Binance prices: SUI, CETUS, WAL, BTC, ETH and SOL, long and short, at 3x, 5x, 10x and 20x, one check every 6 hours. It uses the same code as a live check to set the cap and grade the window.
+
+| | |
+|---|---|
+| Windows replayed | 5,760 |
+| Blew up at the leverage asked for | 145 |
+| Blew up at RogueTrader's cap | 12 |
+| Would have blown up as asked, survived at the cap | 133 |
+
+Kept apart on purpose: nothing in the replay is paid for, stored on Walrus or locked on Arc, it has its own page and file, and none of it counts toward the track record. Run it yourself with `npm run replay` (no keys needed), or from the "Run the 30-day replay" GitHub Action.
+
+What it also showed, plainly:
+- **Most checks matched no remembered blow-up** (4,800 of 5,760 windows). For those, the cap came from a fixed rule (2x), not from a specific memory.
+- **The 50% is a "nothing matched" flag, not a forecast.** When nothing matches, the check records a 50% chance to survive. At 2x almost nothing blows up in 6 hours, so the error score counts those 50%s as badly wrong. That's why "memory vs none" comes out negative (−1182% in the replay). We show it rather than hide it.
+
+---
+
 ## What's live, and the honest limits
 
 **Live**
@@ -76,7 +102,7 @@ Neither one is decoration. Take either away and the product stops working.
 **Limits**
 - **One price source.** If Binance is down, a call waits to be graded. It's never guessed.
 - **Sampled prices.** Grading uses each candle's low (longs) or high (shorts), so short spikes count. Anything outside those candles isn't seen.
-- **Seed memory.** The memory of past blow-ups starts from labeled seed scenarios carried over from the original RogueTrader.
+- **Seed memory.** The memory of past blow-ups starts from labeled seed scenarios carried over from the original RogueTrader, so most checks fall back to the 2x no-match rule (see the replay).
 - **A young track record.** It's only days old, so the record shows the real count without padding.
 - **Storage is a lease.** Walrus storage is paid for a set time, and Morse requires blobs to be deletable. A record could disappear, but it can't be swapped: the fingerprint on Arc stays, and the Verify page would show the record missing.
 - **Trusted operator.** The RogueTrader server writes the records and triggers the grades. What it can't do is change a verdict after locking it, grade early, or hide a call. Anyone can check all three.
@@ -152,3 +178,11 @@ npm run call "Long SUI 10x"
 | `spikes/morse/` | The Morse spike and the one-time setup script |
 
 </details>
+
+---
+
+## Next
+
+- **Memory that grows from real outcomes.** Every graded blow-up becomes a new memory, so fewer checks fall back to the 2x rule.
+- **Score the no-match case honestly.** A new, versioned rule set where "nothing matched" no longer records a 50% forecast. Calls already locked keep the rules they were made with.
+- **A 1-hour window option**, so a reviewer can see a call graded the same day.
