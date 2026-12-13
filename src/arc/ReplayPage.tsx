@@ -113,6 +113,11 @@ function Ready({ data, asset, setAsset }: { data: ReplayFile; asset: string; set
           <li>Each check is graded over {data.windowHours} hours with the same grading code as a live call: 5-minute candles, danger line at 80% of margin.</li>
           <li>Memory: {data.memorySource}</li>
           <li>{data.naviNote}</li>
+          {data.skippedAssets?.length > 0 && (
+            <li>
+              Left out because the price source had no data: {data.skippedAssets.map((a) => a.asset).join(', ')}.
+            </li>
+          )}
           <li>
             Prices: {data.priceSource}. Rules: <span className="num">{data.policyVersion}</span>. Generated {when(data.generatedAt)}.
           </li>

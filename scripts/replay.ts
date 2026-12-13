@@ -36,13 +36,22 @@ const toMs = Math.floor((Date.now() - windowMs) / HOUR) * HOUR;
 const fromMs = toMs - days * 24 * HOUR;
 
 async function main() {
-  const assets = Object.keys(SUPPORTED_ASSETS);
   const candlesByAsset: Record<string, Candle[]> = {};
-  for (const asset of assets) {
+  const skippedAssets: Array<{ asset: string; reason: string }> = [];
+  for (const asset of Object.keys(SUPPORTED_ASSETS)) {
     process.stdout.write(`Fetching ${asset} 5-minute candles… `);
-    candlesByAsset[asset] = await fetchCandles(asset, fromMs, toMs + windowMs + CANDLE_MS);
-    console.log(`${candlesByAsset[asset].length}`);
+    try {
+      candlesByAsset[asset] = await fetchCandles(asset, fromMs, toMs + windowMs + CANDLE_MS);
+      console.log(`${candlesByAsset[asset].length}`);
+    } catch (err) {
+      // Skipped and reported in the file, never filled in.
+      const reason = err instanceof Error ? err.message : String(err);
+      skippedAssets.push({ asset, reason });
+      console.log(`skipped (${reason})`);
+    }
   }
+  const assets = Object.keys(candlesByAsset);
+  if (assets.length === 0) throw new Error('No asset had prices, so there is nothing to replay.');
 
   const result = runReplay({
     candlesByAsset,
@@ -66,6 +75,7 @@ async function main() {
     windowHours: windowMs / HOUR,
     memorySource: `Local seed index (${INITIAL_WALRUS_MEMORIES.length} memories). The live Walrus Memory relayer can't be asked what it would have said on a past date.`,
     naviNote: 'NAVI borrow utilization is treated as unavailable, because past values are not stored.',
+    skippedAssets,
     summary: result.summary,
     byTrade: result.byTrade,
     rows: result.rows

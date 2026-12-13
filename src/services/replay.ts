@@ -266,6 +266,8 @@ export interface ReplayFile {
   windowHours: number;
   memorySource: string;
   naviNote: string;
+  /** Assets the price source couldn't provide. Reported, never filled in. */
+  skippedAssets: Array<{ asset: string; reason: string }>;
   summary: ReplaySummary;
   byTrade: ReplayTradeSummary[];
   rows: ReplayRow[];
