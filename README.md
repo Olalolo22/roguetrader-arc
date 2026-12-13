@@ -45,6 +45,7 @@ RogueTrader makes that impossible for itself:
 
 - **It commits first.** The verdict is written to Walrus and fingerprinted on Arc before you see it. Arc's timestamp proves when.
 - **It can't edit the past.** Morse keeps every version of a record, so the grade is added next to the verdict, never over it.
+- **Every call covers a fixed 6 hours.** That's long enough for the swings that wipe out leveraged traders (5 minutes would make almost every call look right), short enough to grade the same day, and it gives 72 five-minute prices to grade against. Letting traders set their own holding time, with the safe leverage depending on it, is next.
 - **It grades itself in public.** Fixed rules and real price candles decide each outcome. No AI model decides about money.
 - **It shows whether memory helps.** Each call is scored twice, with and without its memory of past blow-ups, so you can see whether remembering actually made it better.
 
@@ -185,4 +186,4 @@ npm run call "Long SUI 10x"
 
 - **Memory that grows from real outcomes.** Every graded blow-up becomes a new memory, so fewer checks fall back to the 2x rule.
 - **Score the no-match case honestly.** A new, versioned rule set where "nothing matched" no longer records a 50% forecast. Calls already locked keep the rules they were made with.
-- **A 1-hour window option**, so a reviewer can see a call graded the same day.
+- **Choose your holding time** (30 minutes to a day), with the safe leverage set for that length, instead of a fixed 6 hours.
