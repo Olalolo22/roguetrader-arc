@@ -24,9 +24,9 @@ export function RecordPage() {
           <p className="text-sm text-fg-2">
             Want more history? The{' '}
             <a className="underline hover:text-fg" href="/replay">
-              30-day replay
+              30-day test
             </a>{' '}
-            runs the same rules over past prices. It’s kept separate and never counted here.
+            runs the same rules on past prices. It’s kept separate and never counted here.
           </p>
         </div>
         {error && <Card><p className="text-sm text-neg">Couldn't load the record: {error}</p></Card>}

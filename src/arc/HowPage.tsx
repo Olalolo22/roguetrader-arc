@@ -43,7 +43,7 @@ export function HowPage() {
           <div className="text-sm font-medium text-fg">What's live and what isn't</div>
           <p>Live: USDC payments and fingerprints on Arc Testnet, records on {WALRUS_NETWORK_LABEL} via Morse, Binance spot prices, NAVI borrow data when available.</p>
           <p>Honest limits: prices come from one source (Binance), and if it's down a call waits rather than being guessed. Memory starts from labeled seed scenarios. The track record is only days old. Walrus storage is a lease, so a record could expire, but it can't be swapped: its fingerprint stays on Arc.</p>
-          <p>The <a className="underline" href="/replay">30-day replay</a> runs the same rules over past Binance prices to show how they behave across hundreds of windows. It is kept apart from the track record: nothing in it is paid, stored on Walrus or locked on Arc.</p>
+          <p>The <a className="underline" href="/replay">30-day test</a> runs the same rules on the last 30 days of real Binance prices, to show how they do across thousands of trades. It is kept apart from the track record: nothing in it is paid for, saved on Walrus or recorded on Arc.</p>
           <p>This builds on RogueTrader from the Total Recall hackathon. New here: Arc payments and anchoring, locking verdicts on Walrus via Morse, automatic grading, and this verify flow.</p>
         </Card>
       </div>

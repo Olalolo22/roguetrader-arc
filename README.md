@@ -10,7 +10,7 @@ Built for the **Arc + Walrus Challenge**: USDC moves on Arc, and every record is
 |---|---|
 | Live app | [roguetrader-arc.vercel.app](https://roguetrader-arc.vercel.app) |
 | Track record | [roguetrader-arc.vercel.app/record](https://roguetrader-arc.vercel.app/record) |
-| 30-day replay (kept separate) | [roguetrader-arc.vercel.app/replay](https://roguetrader-arc.vercel.app/replay) |
+| 30-day test on past prices (kept separate) | [roguetrader-arc.vercel.app/replay](https://roguetrader-arc.vercel.app/replay) |
 | CallLedger contract (Arc Testnet) | [`0xb0E25B2918C365e87244c58680c3Bb372D73E215`](https://explorer.testnet.arc.io/address/0xb0E25B2918C365e87244c58680c3Bb372D73E215) |
 | Morse publication `roguetrader-calls` (Walrus Mainnet) | [`0x0027a8ac…b2ddcba`](https://suiscan.xyz/mainnet/object/0x0027a8acf2c5b7c7d9b9c842eaed4dce6ecf520eaeeecdfb07da10d4db2ddcba) |
 | Demo video | _added at submission_ |
@@ -19,7 +19,7 @@ Built for the **Arc + Walrus Challenge**: USDC moves on Arc, and every record is
 
 - **30 real paid checks** are locked: SUI 9, BTC 5, ETH 5, SOL 5, CETUS 3, WAL 3. All 30 Walrus records match the fingerprints stamped on Arc.
 - They grade themselves against real prices as their 6-hour windows close, from about 00:00 UTC on 14 Dec. Wins and blow-ups both stay on the record.
-- **In a 30-day replay on real prices, the cap cut blow-ups from 145 to 12** (5,760 windows). The replay is explained below and never mixed into the live record.
+- **A test on the last 30 days of real prices:** out of 5,760 trades, 145 would have lost most of their money at the leverage the trader wanted, and only 12 at the leverage RogueTrader suggested. The test is explained below and never mixed into the live record.
 
 ---
 
@@ -73,22 +73,22 @@ Neither one is decoration. Take either away and the product stops working.
 
 ---
 
-## The 30-day replay (not the live record)
+## The 30-day test on past prices (not the live record)
 
-A handful of live calls can't show how the rules behave, so the [replay](https://roguetrader-arc.vercel.app/replay) runs today's rules over the last 30 days of real Binance prices: SUI, CETUS, WAL, BTC, ETH and SOL, long and short, at 3x, 5x, 10x and 20x, one check every 6 hours. It uses the same code as a live check to set the cap and grade the window.
+A few live checks can't show how the rules behave, so the [30-day test](https://roguetrader-arc.vercel.app/replay) runs RogueTrader's rules on the last 30 days of real Binance prices. Every 6 hours it opens a pretend trade on SUI, CETUS, WAL, BTC, ETH and SOL, betting both up and down, at 3, 5, 10 and 20 times the money. Each trade is followed for 6 hours, and it counts as wiped out if it loses 80% of the money put in. It uses the same code as a live check.
 
 | | |
 |---|---|
-| Windows replayed | 5,760 |
-| Blew up at the leverage asked for | 145 |
-| Blew up at RogueTrader's cap | 12 |
-| Would have blown up as asked, survived at the cap | 133 |
+| Test trades | 5,760 |
+| Wiped out at the leverage the trader wanted | 145 |
+| Wiped out at the leverage RogueTrader suggested | 12 |
+| Would have been wiped out, but were safe at RogueTrader's suggestion | 133 |
 
-Kept apart on purpose: nothing in the replay is paid for, stored on Walrus or locked on Arc, it has its own page and file, and none of it counts toward the track record. Run it yourself with `npm run replay` (no keys needed), or from the "Run the 30-day replay" GitHub Action.
+It's kept apart on purpose: nothing in the test is paid for, saved on Walrus or recorded on Arc, it has its own page and file, and none of it counts toward the track record. Run it yourself with `npm run replay` (no keys needed), or from the "Run the 30-day replay" GitHub Action.
 
 What it also showed, plainly:
-- **Most checks matched no remembered blow-up** (4,800 of 5,760 windows). For those, the cap came from a fixed rule (2x), not from a specific memory.
-- **The 50% is a "nothing matched" flag, not a forecast.** When nothing matches, the check records a 50% chance to survive. At 2x almost nothing blows up in 6 hours, so the error score counts those 50%s as badly wrong. That's why "memory vs none" comes out negative (−1182% in the replay). We show it rather than hide it.
+- **Most test trades didn't look like any wipe-out RogueTrader remembers** (4,800 of 5,760). For those, it falls back to a simple safety rule: no more than 2x.
+- **For those trades it writes down 50/50 odds of surviving, which really means "I don't know".** At 2x almost nothing gets wiped out in 6 hours, so the score marks those 50/50s as badly wrong, and the odds look worse with memory than without (−1182% in the test). We show that rather than hide it.
 
 ---
 
@@ -103,7 +103,7 @@ What it also showed, plainly:
 **Limits**
 - **One price source.** If Binance is down, a call waits to be graded. It's never guessed.
 - **Sampled prices.** Grading uses each candle's low (longs) or high (shorts), so short spikes count. Anything outside those candles isn't seen.
-- **Seed memory.** The memory of past blow-ups starts from labeled seed scenarios carried over from the original RogueTrader, so most checks fall back to the 2x no-match rule (see the replay).
+- **Seed memory.** The memory of past blow-ups starts from labeled seed scenarios carried over from the original RogueTrader, so most checks fall back to the simple 2x safety rule (see the 30-day test).
 - **A young track record.** It's only days old, so the record shows the real count without padding.
 - **Storage is a lease.** Walrus storage is paid for a set time, and Morse requires blobs to be deletable. A record could disappear, but it can't be swapped: the fingerprint on Arc stays, and the Verify page would show the record missing.
 - **Trusted operator.** The RogueTrader server writes the records and triggers the grades. What it can't do is change a verdict after locking it, grade early, or hide a call. Anyone can check all three.

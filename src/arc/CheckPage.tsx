@@ -168,11 +168,13 @@ export function CheckPage() {
                     <span className="num text-3xl font-medium tracking-tight text-fg">
                       {replay.blewUpAtAsked} → {replay.blewUpAtCap}
                     </span>
-                    <span className="text-sm text-fg-2">blow-ups, as asked vs at RogueTrader’s cap</span>
+                    <span className="text-sm text-fg-2">
+                      trades lost most of their money: at the leverage traders wanted, then at the leverage RogueTrader suggested
+                    </span>
                   </div>
                   <p className="mt-1 text-xs text-fg-3">
-                    From a 30-day replay of these rules on real prices ({replay.graded.toLocaleString()} windows). A replay, not the
-                    live record. See how it was run.
+                    A test of RogueTrader’s rules on the last 30 days of real prices ({replay.graded.toLocaleString()} trades), kept
+                    separate from the live checks. See how it was done.
                   </p>
                 </a>
               )}
@@ -538,7 +540,7 @@ function VerdictCard({ res, payTxUrl }: { res: LockedResponse; payTxUrl: string 
           <span className="num">{v.confidenceWithMemory}%</span>
           <div className="text-xs text-fg-3">{v.confidenceWithout}% without memory</div>
           {v.matchedMemoryIds.length === 0 && (
-            <div className="text-xs text-fg-3">No remembered blow-up matched, so this is a “nothing matched” flag, not a forecast.</div>
+            <div className="text-xs text-fg-3">This trade didn’t look like any past wipe-out, so 50% here means “I don’t know”, not a real guess.</div>
           )}
         </Field>
         <Field label="Danger line">

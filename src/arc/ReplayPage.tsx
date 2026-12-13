@@ -40,32 +40,32 @@ export function ReplayPage() {
     <Shell active="replay">
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Replay: the same rules on 30 days of real prices</h1>
+          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Testing RogueTrader on the last 30 days of real prices</h1>
           <p className="text-sm text-fg-2">
-            How today’s fixed rules would have done across hundreds of past windows, instead of a handful of live ones.
+            How RogueTrader’s rules would have done on thousands of past trades, instead of a handful of live ones.
           </p>
         </div>
 
         <Card className="space-y-2 border-dashed border-line-2">
-          <p className="text-sm font-medium text-fg">This is a replay, not the live record.</p>
+          <p className="text-sm font-medium text-fg">This is a test on past prices, not the live record.</p>
           <p className="text-sm text-fg-2">
             Nothing on this page was paid for, stored on Walrus or locked on Arc, and none of it counts toward the{' '}
             <a className="underline hover:text-fg" href="/record">
               track record
             </a>
-            . It uses the same code as a live check to set the cap and grade the window, run over past Binance price candles.
+            . It uses the same code as a live check, both to suggest the leverage and to decide the result, run on past Binance prices.
           </p>
         </Card>
 
-        {state.kind === 'loading' && <Card><p className="text-sm text-fg-3">Loading the replay…</p></Card>}
+        {state.kind === 'loading' && <Card><p className="text-sm text-fg-3">Loading the test results…</p></Card>}
         {state.kind === 'missing' && (
           <Card>
             <p className="text-sm text-fg-2">
-              The replay hasn’t been generated yet. Run <code className="num">npm run replay</code> and deploy the file it writes.
+              The test hasn’t been run yet. Run <code className="num">npm run replay</code> and deploy the file it writes.
             </p>
           </Card>
         )}
-        {state.kind === 'error' && <Card><p className="text-sm text-neg">Couldn’t load the replay: {state.message}</p></Card>}
+        {state.kind === 'error' && <Card><p className="text-sm text-neg">Couldn’t load the test results: {state.message}</p></Card>}
         {state.kind === 'ready' && <Ready data={state.data} asset={asset} setAsset={setAsset} />}
       </div>
     </Shell>
@@ -92,38 +92,38 @@ function Ready({ data, asset, setAsset }: { data: ReplayFile; asset: string; set
     <>
       <Card className="space-y-4">
         <p className="text-sm text-fg-2">
-          Blow-ups across <span className="num">{s.graded.toLocaleString()}</span> replayed 6-hour windows:
+          Out of <span className="num">{s.graded.toLocaleString()}</span> test trades, this many lost most of their money within 6 hours:
         </p>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
           <div>
             <div className="num text-5xl font-medium tracking-tight text-fg">{s.blewUpAtAsked}</div>
-            <div className="text-sm text-fg-2">at the leverage people asked for</div>
+            <div className="text-sm text-fg-2">at the leverage the trader wanted</div>
           </div>
           <div className="pb-6 text-2xl text-fg-3" aria-hidden>
             →
           </div>
           <div>
             <div className="num text-5xl font-medium tracking-tight text-fg">{s.blewUpAtCap}</div>
-            <div className="text-sm text-fg-2">at RogueTrader’s cap</div>
+            <div className="text-sm text-fg-2">at the leverage RogueTrader suggested</div>
           </div>
         </div>
         <p className="text-sm text-fg-2">
-          <span className="num">{s.savedByCap}</span> trades that would have blown up as asked survived at the cap.
+          <span className="num">{s.savedByCap}</span> trades that would have lost most of their money were safe at the leverage RogueTrader suggested.
         </p>
       </Card>
 
       <Card className="space-y-4">
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-          <Stat label="Windows replayed" value={s.graded.toLocaleString()} hint={s.ungraded ? `${s.ungraded} without enough prices` : undefined} />
+          <Stat label="Test trades" value={s.graded.toLocaleString()} hint={s.ungraded ? `${s.ungraded} without enough prices` : undefined} />
           {s.noMatchWindows !== undefined && (
-            <Stat label="No remembered blow-up matched" value={s.noMatchWindows.toLocaleString()} hint={`${pct(s.noMatchWindows, s.graded)} of windows`} />
+            <Stat label="Didn’t look like any past wipe-out" value={s.noMatchWindows.toLocaleString()} hint={`${pct(s.noMatchWindows, s.graded)} of test trades`} />
           )}
-          <Stat label="Memory vs none" value={memory} hint={`error score ${sb.avgBrierWithMemory ?? '—'} vs ${sb.avgBrierWithout ?? '—'}`} />
+          <Stat label="Odds with memory vs without" value={memory} hint="plus means memory got closer" />
         </div>
         {s.noMatchWindows !== undefined && data.noMatchRule && (
           <p className="text-sm text-fg-2">
-            In most windows no remembered blow-up matched the trade, so the cap came from the fixed no-match rule (
-            {data.noMatchRule.maxLeverage}x), not from a specific memory. Only trades that matched a memory got a cap set by it.
+            Most test trades didn’t look like any wipe-out RogueTrader remembers. For those it falls back to a simple safety rule:
+            no more than {data.noMatchRule.maxLeverage}x. Only trades that looked like a past wipe-out got a limit based on that memory.
           </p>
         )}
         <NoMatchNote />
@@ -133,12 +133,15 @@ function Ready({ data, asset, setAsset }: { data: ReplayFile; asset: string; set
         <p className="font-medium text-fg">How this was run</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            Period: {when(data.fromMs)} to {when(data.toMs)}. A check every {data.stepHours} hours on each asset, long and short, at
-            3x, 5x, 10x and 20x.
+            Period: {when(data.fromMs)} to {when(data.toMs)}. A new test trade every {data.stepHours} hours on each coin, betting up
+            and down, at 3x, 5x, 10x and 20x.
           </li>
-          <li>Each check is graded over {data.windowHours} hours with the same grading code as a live call: 5-minute candles, danger line at 80% of margin.</li>
-          <li>Memory: {data.memorySource}</li>
-          <li>{data.naviNote}</li>
+          <li>
+            Each trade is followed for {data.windowHours} hours, with prices checked every 5 minutes. It counts as wiped out if it loses
+            80% of the money put in. Same code as the live checks.
+          </li>
+          <li>Memory: the starting set of past wipe-outs RogueTrader ships with, because the live memory can’t say what it would have known on a past date.</li>
+          <li>Lending-market data (NAVI) isn’t stored for past dates, so it was left out.</li>
           {data.skippedAssets?.length > 0 && (
             <li>
               Left out because the price source had no data: {data.skippedAssets.map((a) => a.asset).join(', ')}.
@@ -148,7 +151,7 @@ function Ready({ data, asset, setAsset }: { data: ReplayFile; asset: string; set
             Prices: {data.priceSource}. Rules: <span className="num">{data.policyVersion}</span>. Generated {when(data.generatedAt)}.
           </li>
           <li>
-            Run it yourself: <code className="num">npm run replay</code>. It needs no keys and writes nothing to Walrus or Arc.
+            Run it yourself: <code className="num">npm run replay</code>. It needs no keys and saves nothing to Walrus or Arc.
           </li>
         </ul>
       </Card>
@@ -166,12 +169,12 @@ function Ready({ data, asset, setAsset }: { data: ReplayFile; asset: string; set
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead className="text-xs text-fg-3">
               <tr className="border-b border-line">
-                <th className="p-3 font-normal">Trade asked</th>
-                <th className="p-3 font-normal">Capped to</th>
-                <th className="p-3 font-normal">Said it survives</th>
-                <th className="p-3 text-right font-normal">Windows</th>
-                <th className="p-3 text-right font-normal">Blew up as asked</th>
-                <th className="p-3 text-right font-normal">Blew up at cap</th>
+                <th className="p-3 font-normal">Trade wanted</th>
+                <th className="p-3 font-normal">RogueTrader suggested</th>
+                <th className="p-3 font-normal">Odds of surviving</th>
+                <th className="p-3 text-right font-normal">Test trades</th>
+                <th className="p-3 text-right font-normal">Wiped out as wanted</th>
+                <th className="p-3 text-right font-normal">Wiped out as suggested</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -198,10 +201,10 @@ function Ready({ data, asset, setAsset }: { data: ReplayFile; asset: string; set
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-medium tracking-tight">Latest blow-ups at the cap</h2>
+        <h2 className="text-xl font-medium tracking-tight">Trades still wiped out at the suggested leverage</h2>
         {blowUps.length === 0 ? (
           <Card>
-            <p className="text-sm text-fg-2">No replayed window blew up at RogueTrader’s cap.</p>
+            <p className="text-sm text-fg-2">No test trade was wiped out at the leverage RogueTrader suggested.</p>
           </Card>
         ) : (
           <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
@@ -219,9 +222,9 @@ function BlowUp({ r }: { r: ReplayRow }) {
   const [assetName, side, asked, capped, , , start, entry] = r;
   return (
     <li className="p-4 text-sm">
-      {side === 'L' ? 'Long' : 'Short'} {assetName} asked <span className="num">{asked}x</span>, capped at{' '}
-      <span className="num">{capped}x</span>. Opened {when(start)} at <span className="num">${entry}</span> and hit the danger
-      line within the window.
+      {side === 'L' ? 'Long' : 'Short'} {assetName}: wanted <span className="num">{asked}x</span>, RogueTrader suggested{' '}
+      <span className="num">{capped}x</span>. Opened {when(start)} at <span className="num">${entry}</span> and still lost most of
+      the money within 6 hours.
     </li>
   );
 }

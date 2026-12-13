@@ -11,7 +11,7 @@ type Page = 'check' | 'record' | 'replay' | 'how' | 'verify';
 const NAV: Array<{ id: Page; label: string; href: string }> = [
   { id: 'check', label: 'Check a trade', href: '/' },
   { id: 'record', label: 'Track record', href: '/record' },
-  { id: 'replay', label: '30-day replay', href: '/replay' },
+  { id: 'replay', label: '30-day test', href: '/replay' },
   { id: 'how', label: 'How it works', href: '/how' }
 ];
 
@@ -103,13 +103,13 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 export function ScoreStrip({ s }: { s: Scoreboard }) {
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-      <Stat label="Calls locked" value={s.calls} />
-      <Stat label="Graded" value={s.graded} hint={s.ungraded ? `${s.ungraded} ungraded` : undefined} />
-      <Stat label="Blew up" value={s.blewUp} hint={`${s.survived} survived`} />
+      <Stat label="Paid checks" value={s.calls} />
+      <Stat label="Results in" value={s.graded} hint={s.ungraded ? `${s.ungraded} couldn’t be checked` : 'after 6 hours each'} />
+      <Stat label="Wiped out" value={s.blewUp} hint={`${s.survived} were safe`} />
       <Stat
-        label="Memory vs none"
+        label="Odds with memory vs without"
         value={s.improvementPct === null ? '—' : `${s.improvementPct > 0 ? '+' : ''}${s.improvementPct}%`}
-        hint={s.improvementPct === null ? 'needs graded calls' : 'error score, with vs without'}
+        hint={s.improvementPct === null ? 'needs results first' : 'plus means memory got closer'}
       />
     </div>
   );
@@ -121,10 +121,10 @@ export function NoMatchNote({ className = '' }: { className?: string }) {
   const cap = DEFAULT_RISK_POLICY.unfamiliarConfidenceCap;
   return (
     <p className={`text-sm text-fg-2 ${className}`}>
-      <strong className="font-medium text-fg">Why “memory vs none” can be negative:</strong> when a trade matches no remembered
-      blow-up, RogueTrader cuts it to {lev}x and records a {cap}% chance to survive. That {cap}% is a “nothing matched” flag,
-      not a forecast. At {lev}x almost nothing blows up within the window, so the error score counts each of those {cap}%s as
-      badly wrong, even when the cap did its job.
+      <strong className="font-medium text-fg">Why the odds can look worse with memory:</strong> when a trade doesn’t look like any
+      wipe-out RogueTrader remembers, it limits you to {lev}x and writes down {cap}/{100 - cap} odds of surviving. That {cap}/
+      {100 - cap} really means “I don’t know”, not a real guess. At {lev}x almost nothing gets wiped out in 6 hours, so the score
+      marks every one of those as badly wrong, even though the {lev}x limit kept people safe.
     </p>
   );
 }
