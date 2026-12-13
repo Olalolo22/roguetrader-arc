@@ -23,6 +23,7 @@ import { buildVerdict, DEFAULT_WINDOW_MS, gradeCall, scoreboard, type Grade, typ
 import type { Candle } from './priceFeed.js';
 import { baselineFor } from './riskBaseline.js';
 import { POLICY_VERSION } from './riskCheck.js';
+import type { RecallMatchQuality } from '../types/index.js';
 import {
   computeRiskCalibration,
   DEFAULT_RISK_POLICY,
@@ -48,6 +49,8 @@ export interface ReplayVerdictInputs {
   confidenceWithMemory: number;
   confidenceWithout: number;
   matchedMemoryIds: string[];
+  /** UNFAMILIAR_REGIME means no remembered blow-up matched, so the fixed no-match rule set the cap and the 50%. */
+  matchQuality: RecallMatchQuality;
 }
 
 /** The risk check for one trade, with the inputs a replay can honestly know. */
@@ -72,7 +75,8 @@ export function replayRiskCheck(trade: ReplayTrade): ReplayVerdictInputs {
     cappedLeverage: Math.min(parsed.leverage, calibration.calibratedLeverage),
     confidenceWithMemory: calibration.walrusConfidence,
     confidenceWithout: statelessConfidence,
-    matchedMemoryIds: ranked.results.map((m) => m.id)
+    matchedMemoryIds: ranked.results.map((m) => m.id),
+    matchQuality: calibration.matchQuality
   };
 }
 
@@ -92,6 +96,7 @@ export interface ReplayTradeSummary {
   cappedLeverage: number;
   confidenceWithMemory: number;
   confidenceWithout: number;
+  matchQuality: RecallMatchQuality;
   windows: number;
   graded: number;
   blewUpAtAsked: number;
@@ -108,6 +113,8 @@ export interface ReplaySummary {
   blewUpAtCap: number;
   /** Asked leverage blew up, capped leverage survived. */
   savedByCap: number;
+  /** Graded windows where no remembered blow-up matched (the no-match rule applied). */
+  noMatchWindows: number;
   /** Same scoring as the live record, over every graded window. */
   scoreboard: Scoreboard;
 }
@@ -161,6 +168,7 @@ export function runReplay(input: {
       cappedLeverage: v.cappedLeverage,
       confidenceWithMemory: v.confidenceWithMemory,
       confidenceWithout: v.confidenceWithout,
+      matchQuality: v.matchQuality,
       windows: 0,
       graded: 0,
       blewUpAtAsked: 0,
@@ -237,6 +245,7 @@ export function runReplay(input: {
       blewUpAtAsked: graded.filter((r) => r[9] === 0).length,
       blewUpAtCap: graded.filter((r) => r[8] === 0).length,
       savedByCap: graded.filter((r) => r[9] === 0 && r[8] === 1).length,
+      noMatchWindows: byTrade.filter((t) => t.matchQuality === 'UNFAMILIAR_REGIME').reduce((n, t) => n + t.graded, 0),
       scoreboard: scoreboard(capGrades, rows.length)
     }
   };
@@ -266,6 +275,8 @@ export interface ReplayFile {
   windowHours: number;
   memorySource: string;
   naviNote: string;
+  /** The fixed rule used when no remembered blow-up matches. */
+  noMatchRule: { maxLeverage: number; confidenceCapPct: number };
   /** Assets the price source couldn't provide. Reported, never filled in. */
   skippedAssets: Array<{ asset: string; reason: string }>;
   summary: ReplaySummary;

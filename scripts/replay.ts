@@ -13,7 +13,7 @@ import { DEFAULT_WINDOW_MS } from '../src/services/callRecord.js';
 import { CANDLE_MS, fetchCandles, PRICE_SOURCE_ID, SUPPORTED_ASSETS, type Candle } from '../src/services/priceFeed.js';
 import { defaultReplayTrades, REPLAY_SCHEMA, runReplay, type ReplayFile } from '../src/services/replay.js';
 import { POLICY_VERSION } from '../src/services/riskCheck.js';
-import { INITIAL_WALRUS_MEMORIES } from '../src/services/riskPolicy.js';
+import { DEFAULT_RISK_POLICY, INITIAL_WALRUS_MEMORIES } from '../src/services/riskPolicy.js';
 
 function arg(name: string, fallback: number): number {
   const i = process.argv.indexOf(`--${name}`);
@@ -76,6 +76,10 @@ async function main() {
     memorySource: `Local seed index (${INITIAL_WALRUS_MEMORIES.length} memories). The live Walrus Memory relayer can't be asked what it would have said on a past date.`,
     naviNote: 'NAVI borrow utilization is treated as unavailable, because past values are not stored.',
     skippedAssets,
+    noMatchRule: {
+      maxLeverage: DEFAULT_RISK_POLICY.unfamiliarMaxLeverage,
+      confidenceCapPct: DEFAULT_RISK_POLICY.unfamiliarConfidenceCap
+    },
     summary: result.summary,
     byTrade: result.byTrade,
     rows: result.rows
@@ -90,6 +94,7 @@ async function main() {
   console.log(`Blew up at the leverage asked for: ${s.blewUpAtAsked}`);
   console.log(`Blew up at RogueTrader's cap:      ${s.blewUpAtCap}`);
   console.log(`Saved by the cap:                  ${s.savedByCap}`);
+  console.log(`Windows where no memory matched:   ${s.noMatchWindows}`);
   console.log(
     `Error score with memory ${s.scoreboard.avgBrierWithMemory} vs without ${s.scoreboard.avgBrierWithout}` +
       (s.scoreboard.improvementPct === null ? '' : ` (${s.scoreboard.improvementPct > 0 ? '+' : ''}${s.scoreboard.improvementPct}%)`)

@@ -20,7 +20,6 @@ export const SUPPORTED_ASSETS: Record<string, string> = {
   SUI: 'SUIUSDT',
   CETUS: 'CETUSUSDT',
   WAL: 'WALUSDT',
-  DEEP: 'DEEPUSDT',
   BTC: 'BTCUSDT',
   ETH: 'ETHUSDT',
   SOL: 'SOLUSDT'

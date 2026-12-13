@@ -55,8 +55,6 @@ function Chip({
 
 export function ArcMascot({ theme, score }: { theme: Theme; score: Scoreboard | null }) {
   const [hover, setHover] = useState(false);
-  const improvement =
-    score?.improvementPct == null ? '—' : `${score.improvementPct > 0 ? '+' : ''}${score.improvementPct}%`;
   return (
     <div
       onMouseEnter={() => setHover(true)}
@@ -90,8 +88,7 @@ export function ArcMascot({ theme, score }: { theme: Theme; score: Scoreboard | 
           pos="bottom-[24%]"
           active={hover}
           title={`${score?.graded ?? '—'} graded`}
-          sub={`memory vs none: ${improvement}`}
-          good={!!score?.improvementPct && score.improvementPct > 0}
+          sub="wins and blow-ups both shown"
         />
       </div>
 

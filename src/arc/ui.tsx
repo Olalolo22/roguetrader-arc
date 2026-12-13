@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import type { Scoreboard } from '../services/callRecord.ts';
 import { suiscanUrl, WALRUS_NETWORK_LABEL } from '../services/morseRead.ts';
+import { DEFAULT_RISK_POLICY } from '../services/riskPolicy.ts';
 import { useTheme, type Theme } from './theme.ts';
 
 type Page = 'check' | 'record' | 'replay' | 'how' | 'verify';
@@ -108,9 +109,23 @@ export function ScoreStrip({ s }: { s: Scoreboard }) {
       <Stat
         label="Memory vs none"
         value={s.improvementPct === null ? '—' : `${s.improvementPct > 0 ? '+' : ''}${s.improvementPct}%`}
-        hint={s.improvementPct === null ? 'needs graded calls' : 'better calibrated (Brier)'}
+        hint={s.improvementPct === null ? 'needs graded calls' : 'error score, with vs without'}
       />
     </div>
+  );
+}
+
+/** Plain-English note on the 50% "nothing matched" flag, shown wherever "memory vs none" appears. */
+export function NoMatchNote({ className = '' }: { className?: string }) {
+  const lev = DEFAULT_RISK_POLICY.unfamiliarMaxLeverage;
+  const cap = DEFAULT_RISK_POLICY.unfamiliarConfidenceCap;
+  return (
+    <p className={`text-sm text-fg-2 ${className}`}>
+      <strong className="font-medium text-fg">Why “memory vs none” can be negative:</strong> when a trade matches no remembered
+      blow-up, RogueTrader cuts it to {lev}x and records a {cap}% chance to survive. That {cap}% is a “nothing matched” flag,
+      not a forecast. At {lev}x almost nothing blows up within the window, so the error score counts each of those {cap}%s as
+      badly wrong, even when the cap did its job.
+    </p>
   );
 }
 

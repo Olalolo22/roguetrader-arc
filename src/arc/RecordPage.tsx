@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { Scoreboard } from '../services/callRecord.ts';
 import { api, type IndexedCallJson } from './api.ts';
-import { Card, ScoreStrip, Shell, when } from './ui.tsx';
+import { Card, NoMatchNote, ScoreStrip, Shell, when } from './ui.tsx';
 
 export function RecordPage() {
   const [data, setData] = useState<{ calls: IndexedCallJson[]; scoreboard: Scoreboard } | null>(null);
@@ -33,7 +33,10 @@ export function RecordPage() {
         {!data && !error && <Card><p className="text-sm text-fg-3">Loading…</p></Card>}
         {data && (
           <>
-            <Card><ScoreStrip s={data.scoreboard} /></Card>
+            <Card className="space-y-4">
+              <ScoreStrip s={data.scoreboard} />
+              <NoMatchNote />
+            </Card>
             <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
               {data.calls.length === 0 && <p className="p-5 text-sm text-fg-3">No calls yet.</p>}
               {data.calls.map((c) => {

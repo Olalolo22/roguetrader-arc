@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import type { ReplayFile, ReplayRow } from '../services/replay.ts';
-import { Card, Shell, Stat, when } from './ui.tsx';
+import { Card, NoMatchNote, Shell, Stat, when } from './ui.tsx';
 
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error'; message: string } | { kind: 'ready'; data: ReplayFile };
 
@@ -90,17 +90,43 @@ function Ready({ data, asset, setAsset }: { data: ReplayFile; asset: string; set
 
   return (
     <>
-      <Card className="space-y-5">
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
-          <Stat label="Windows replayed" value={s.graded} hint={s.ungraded ? `${s.ungraded} without enough prices` : undefined} />
-          <Stat label="Blew up at the leverage asked" value={s.blewUpAtAsked} hint={pct(s.blewUpAtAsked, s.graded)} />
-          <Stat label="Blew up at RogueTrader’s cap" value={s.blewUpAtCap} hint={pct(s.blewUpAtCap, s.graded)} />
-          <Stat label="Saved by the cap" value={s.savedByCap} hint="blew up as asked, survived at the cap" />
+      <Card className="space-y-4">
+        <p className="text-sm text-fg-2">
+          Blow-ups across <span className="num">{s.graded.toLocaleString()}</span> replayed 6-hour windows:
+        </p>
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
+          <div>
+            <div className="num text-5xl font-medium tracking-tight text-fg">{s.blewUpAtAsked}</div>
+            <div className="text-sm text-fg-2">at the leverage people asked for</div>
+          </div>
+          <div className="pb-6 text-2xl text-fg-3" aria-hidden>
+            →
+          </div>
+          <div>
+            <div className="num text-5xl font-medium tracking-tight text-fg">{s.blewUpAtCap}</div>
+            <div className="text-sm text-fg-2">at RogueTrader’s cap</div>
+          </div>
         </div>
         <p className="text-sm text-fg-2">
-          Error score (lower is better) at the cap: <span className="num">{sb.avgBrierWithMemory ?? '—'}</span> with memory,{' '}
-          <span className="num">{sb.avgBrierWithout ?? '—'}</span> without. Memory vs none: <span className="num">{memory}</span>.
+          <span className="num">{s.savedByCap}</span> trades that would have blown up as asked survived at the cap.
         </p>
+      </Card>
+
+      <Card className="space-y-4">
+        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+          <Stat label="Windows replayed" value={s.graded.toLocaleString()} hint={s.ungraded ? `${s.ungraded} without enough prices` : undefined} />
+          {s.noMatchWindows !== undefined && (
+            <Stat label="No remembered blow-up matched" value={s.noMatchWindows.toLocaleString()} hint={`${pct(s.noMatchWindows, s.graded)} of windows`} />
+          )}
+          <Stat label="Memory vs none" value={memory} hint={`error score ${sb.avgBrierWithMemory ?? '—'} vs ${sb.avgBrierWithout ?? '—'}`} />
+        </div>
+        {s.noMatchWindows !== undefined && data.noMatchRule && (
+          <p className="text-sm text-fg-2">
+            In most windows no remembered blow-up matched the trade, so the cap came from the fixed no-match rule (
+            {data.noMatchRule.maxLeverage}x), not from a specific memory. Only trades that matched a memory got a cap set by it.
+          </p>
+        )}
+        <NoMatchNote />
       </Card>
 
       <Card className="space-y-2 text-sm text-fg-2">
