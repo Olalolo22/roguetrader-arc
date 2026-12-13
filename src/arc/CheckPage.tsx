@@ -5,15 +5,29 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Hex } from 'viem';
-import { ArrowRight, Clock, Database, Link2, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Database, Pause, Play, ShieldCheck } from 'lucide-react';
 import type { Scoreboard } from '../services/callRecord.ts';
-import { WALRUS_NETWORK_LABEL } from '../services/morseRead.ts';
-import { api, ApiError, type LockedResponse, type Quote, type RefundInfo } from './api.ts';
+import { arcTestnet, ledgerAddress } from '../services/arcLedger.ts';
+import { readEnv } from '../services/env.ts';
+import { suiscanUrl, WALRUS_NETWORK_LABEL } from '../services/morseRead.ts';
+import { api, ApiError, type IndexedCallJson, type LockedResponse, type Quote, type RefundInfo } from './api.ts';
 import { ArcMascot } from './ArcMascot.tsx';
-import { Card, Eyebrow, primaryBtn, ScoreStrip, secondaryBtn, Shell, short, when } from './ui.tsx';
+import { Card, primaryBtn, ScoreStrip, secondaryBtn, Shell, short, when } from './ui.tsx';
 import { newRequestId, payForCheck } from './wallet.ts';
 
 const EXAMPLES = ['Long SUI 10x', 'Short BTC 5x', 'Long ETH 8x', 'Long CETUS on social spike, 5x'];
+
+/** Where the proof lives, as real links (null if the build has no address set). */
+const LEDGER: string | null = (() => {
+  try {
+    return ledgerAddress();
+  } catch {
+    return null;
+  }
+})();
+const PUBLICATION: string | null = readEnv('MORSE_PUBLICATION_ID') ?? null;
+
+const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 type Phase =
   | { kind: 'idle' }
@@ -27,28 +41,28 @@ type Phase =
 /** A worked example, labelled as one. Real calls live on the track record. */
 const BEATS = [
   {
-    tag: '01 · YOU PAY',
+    tag: '1. You pay',
     title: 'You pay 0.05 USDC on Arc',
     desc: 'One transaction from your own wallet, tagged with a random ID for this check. Nothing is locked yet, so if anything fails from here, the fee comes back.',
     badge: 'Paid, refundable',
     lines: ['> CallLedger.pay(0x7c1e…a4f9) · 0.05 USDC', '  Payer: your wallet', '  Confirmed on Arc Testnet', 'Status: PAID'],
   },
   {
-    tag: '02 · WALLY CHECKS',
+    tag: '2. Wally checks',
     title: 'Your trade meets past blow-ups',
     desc: 'RogueTrader compares your trade with blow-ups it remembers and caps your leverage with fixed rules. No AI model picks the number.',
     badge: 'Fixed rules',
     lines: ['> Long SUI 10x at $0.58', '  Match: NAVI borrow squeeze (strong)', '  Survives: 84% without memory → 41% with it', 'Status: CAPPED 10x → 3x'],
   },
   {
-    tag: '03 · LOCKED FIRST',
+    tag: '3. Locked first',
     title: 'The verdict is locked before you see it',
     desc: 'The verdict goes to Walrus through Morse, and its fingerprint goes on Arc. Arc’s timestamp proves it existed before the outcome did.',
     badge: 'Locked on Walrus + Arc',
     lines: ['> Morse record #12 · version 1', '  sha256 7993ad…2a139', '  Fingerprint stamped on Arc', 'Result: LOCKED, can’t be rewritten'],
   },
   {
-    tag: '04 · GRADED IN PUBLIC',
+    tag: '4. Graded in public',
     title: 'Six hours later, reality grades it',
     desc: 'Real 5-minute price candles decide whether the price touched the danger line. The grade is added to the same record, next to the verdict, and scored.',
     badge: 'Graded',
@@ -60,16 +74,18 @@ export function CheckPage() {
   const [trade, setTrade] = useState(EXAMPLES[0]);
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const [score, setScore] = useState<Scoreboard | null>(null);
-  const [latestId, setLatestId] = useState<string | null>(null);
+  const [latest, setLatest] = useState<IndexedCallJson | null>(null);
+  const [latestGraded, setLatestGraded] = useState<IndexedCallJson | null>(null);
   const [beat, setBeat] = useState(0);
-  const [auto, setAuto] = useState(true);
+  const [auto, setAuto] = useState(() => !reducedMotion());
 
   useEffect(() => {
     api
       .calls(20)
       .then((r) => {
         setScore(r.scoreboard);
-        setLatestId(r.calls.find((c) => c.verdictMatches)?.requestId ?? null);
+        setLatest(r.calls.find((c) => c.verdictMatches && c.requestId) ?? null);
+        setLatestGraded(r.calls.find((c) => c.requestId && c.grade && c.grade.outcome !== 'ungraded') ?? null);
       })
       .catch(() => setScore(null));
   }, []);
@@ -108,7 +124,9 @@ export function CheckPage() {
 
   const busy = phase.kind === 'quoting' || phase.kind === 'paying' || phase.kind === 'locking';
   const current = BEATS[beat];
-  const scrollToCheck = () => document.getElementById('check')?.scrollIntoView({ behavior: 'smooth' });
+  const latestId = latest?.requestId ?? null;
+  const scrollToCheck = () =>
+    document.getElementById('check')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
 
   return (
     <Shell active="check" wide>
@@ -117,29 +135,33 @@ export function CheckPage() {
           {/* ─── Hero ─── */}
           <section className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-7">
-              <div className="inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-line bg-card/70 px-3.5 py-1.5 text-xs shadow-[0_4px_16px_rgba(0,0,0,0.06)] backdrop-blur-xl">
-                <span className="live-dot" />
-                <span className="font-medium text-fg">Live on Arc + Walrus</span>
-                <span className="text-fg-3">·</span>
-                <span className="num text-fg-2">{score ? `${score.calls} calls locked` : 'loading record'}</span>
-                {score && (
-                  <>
-                    <span className="text-fg-3">·</span>
-                    <span className="num text-pos">{score.graded} graded in public</span>
-                  </>
+              <div className="space-y-2">
+                <h1 className="text-4xl font-medium tracking-tight text-fg [text-wrap:balance] sm:text-6xl sm:leading-[1.08]">
+                  A risk checker that can’t hide its bad calls.{' '}
+                  <span className="mt-2 inline-block border-b-2 border-fg pb-1">Every verdict is locked before you see it.</span>
+                </h1>
+                {latest && (
+                  <p className="num text-xs text-fg-3">
+                    Latest seal: record #{latest.entryId}, locked {when(latest.verdict.createdAt)}
+                  </p>
                 )}
               </div>
-
-              <h1 className="text-4xl font-medium tracking-tight text-fg sm:text-6xl sm:leading-[1.08]">
-                A risk checker that can’t hide its bad calls.{' '}
-                <span className="text-fg-2">Every verdict is locked before you see it.</span>
-              </h1>
 
               <p className="max-w-xl text-base leading-relaxed text-fg-2 sm:text-lg">
                 Check a leveraged trade before you place it. RogueTrader caps your leverage using past blow-ups it
                 remembers, locks its verdict on Walrus and Arc, then grades itself against the real price when the
                 window ends. Wins and blow-ups stay on the record.
               </p>
+
+              {score && (
+                <p className="text-sm text-fg-2">
+                  So far:{' '}
+                  <a className="underline hover:text-fg" href="/record">
+                    <span className="num">{score.calls}</span> calls locked, <span className="num">{score.graded}</span> graded in public
+                  </a>
+                  .
+                </p>
+              )}
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button type="button" onClick={scrollToCheck} className={primaryBtn}>
@@ -152,7 +174,7 @@ export function CheckPage() {
                 </a>
                 {latestId && (
                   <a href={`/verify/${latestId}`} className={secondaryBtn}>
-                    <ShieldCheck className="size-4 text-pos" />
+                    <ShieldCheck className="size-4" />
                     Verify a call
                   </a>
                 )}
@@ -166,13 +188,12 @@ export function CheckPage() {
           {/* ─── The one flow ─── */}
           <section id="check" className="mx-auto max-w-3xl scroll-mt-20 space-y-5">
             <div>
-              <Eyebrow>Check a trade</Eyebrow>
-              <h2 className="mt-1 text-2xl font-medium tracking-tight text-fg sm:text-3xl">
+              <h2 className="text-2xl font-medium tracking-tight text-fg sm:text-3xl">
                 Describe it, pay 0.05 USDC, get a verdict that can’t be taken back
               </h2>
             </div>
 
-            <Card className="space-y-4 shadow-sm">
+            <Card className="space-y-4">
               <label htmlFor="trade" className="block text-sm font-medium">
                 1. Your trade: side, asset and leverage
               </label>
@@ -187,13 +208,13 @@ export function CheckPage() {
                   }}
                   disabled={busy}
                   placeholder="e.g. Long SUI 10x"
-                  className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-page px-3.5 text-sm text-fg placeholder:text-fg-3 focus:border-line-2 focus:outline-none"
+                  className="h-11 min-w-0 flex-1 rounded-lg border border-line-2 bg-page px-3.5 text-base text-fg placeholder:text-fg-3 focus:border-fg-3"
                 />
                 <button onClick={getQuote} disabled={busy || !trade.trim()} className={primaryBtn}>
                   Get quote
                 </button>
               </div>
-              <div className="flex flex-wrap gap-2 text-xs">
+              <div className="flex flex-wrap gap-2">
                 {EXAMPLES.map((ex) => (
                   <button
                     key={ex}
@@ -202,7 +223,7 @@ export function CheckPage() {
                       setTrade(ex);
                       setPhase({ kind: 'idle' });
                     }}
-                    className="keycap cursor-pointer transition-colors hover:border-line-2 hover:text-fg"
+                    className="chip"
                   >
                     {ex}
                   </button>
@@ -258,20 +279,20 @@ export function CheckPage() {
 
           {/* ─── How it works in 20 seconds ─── */}
           <section className="space-y-6">
-            <div className="flex flex-col justify-between gap-4 border-b border-line pb-4 sm:flex-row sm:items-end">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <Eyebrow>How it works in 20 seconds</Eyebrow>
-                <h2 className="mt-1 text-2xl font-medium tracking-tight text-fg sm:text-3xl">
+                <h2 className="text-2xl font-medium tracking-tight text-fg sm:text-3xl">
                   It commits first, then reality keeps score
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setAuto((a) => !a)}
-                className="flex cursor-pointer items-center gap-1.5 self-start rounded-lg border border-line px-3 py-1 text-xs text-fg-2 transition-colors hover:text-fg"
+                aria-pressed={auto}
+                className="flex h-11 cursor-pointer items-center gap-2 self-start rounded-md border border-line-2 px-3 text-sm text-fg-2 transition-colors hover:text-fg"
               >
-                <RefreshCw className={`size-3 ${auto ? 'animate-spin' : ''}`} />
-                {auto ? 'Auto-playing' : 'Paused'}
+                {auto ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
+                {auto ? 'Pause the example' : 'Play the example'}
               </button>
             </div>
 
@@ -284,38 +305,29 @@ export function CheckPage() {
                     setBeat(i);
                     setAuto(false);
                   }}
-                  className={`cursor-pointer rounded-xl border p-3 text-left transition-all duration-200 sm:p-4 ${
-                    beat === i ? 'border-pos bg-raised shadow-sm' : 'border-line bg-card/50 hover:border-line-2 hover:bg-card'
+                  aria-pressed={beat === i}
+                  className={`cursor-pointer rounded-lg border p-3 text-left transition-colors duration-200 sm:p-4 ${
+                    beat === i ? 'border-fg bg-raised' : 'border-line bg-card hover:border-line-2'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="truncate font-mono text-[10px] text-fg-3 sm:text-[11px]">{b.tag}</span>
-                    {beat === i && <span className="size-2 shrink-0 animate-pulse rounded-full bg-pos" />}
-                  </div>
+                  <div className="truncate text-xs text-fg-3">{b.tag}</div>
                   <div className="mt-1.5 truncate text-sm font-medium text-fg">{b.title}</div>
                 </button>
               ))}
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-lg">
-              <div className="flex items-center justify-between border-b border-line bg-raised/50 px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <span className="size-3 rounded-full border border-red-500/40 bg-red-500/20" />
-                  <span className="size-3 rounded-full border border-amber-500/40 bg-amber-500/20" />
-                  <span className="size-3 rounded-full border border-pos/40 bg-pos/20" />
-                  <span className="ml-2 font-mono text-xs text-fg-3">example call</span>
-                </div>
-                <span className="inline-flex items-center rounded-md border border-pos/20 bg-pos/10 px-2 py-0.5 font-mono text-xs text-pos">
-                  {current.badge}
-                </span>
+            <div className="overflow-hidden rounded-xl border border-line bg-card">
+              <div className="flex items-center justify-between gap-3 bg-raised px-4 py-3">
+                <span className="text-xs text-fg-2">Example call, not a real one. Real calls are on the track record.</span>
+                <span className="shrink-0 rounded-md border border-line-2 bg-page px-2 py-0.5 text-xs text-fg-2">{current.badge}</span>
               </div>
               <div className="grid grid-cols-1 items-center gap-6 p-6 lg:grid-cols-12">
                 <div className="space-y-2 lg:col-span-5">
-                  <div className="font-mono text-xs uppercase text-pos">{current.tag}</div>
+                  <div className="text-xs text-fg-3">{current.tag}</div>
                   <h3 className="text-xl font-medium text-fg">{current.title}</h3>
                   <p className="text-sm leading-relaxed text-fg-2">{current.desc}</p>
                 </div>
-                <div className="space-y-2 rounded-xl border border-line bg-page p-4 font-mono text-xs lg:col-span-7">
+                <div className="space-y-2 rounded-lg border border-line bg-page p-4 font-mono text-xs lg:col-span-7">
                   {current.lines.map((line) => (
                     <div
                       key={line}
@@ -323,45 +335,63 @@ export function CheckPage() {
                         line.startsWith('>')
                           ? 'font-semibold text-fg'
                           : line.startsWith('Status') || line.startsWith('Result')
-                            ? 'font-semibold text-pos'
+                            ? 'font-semibold text-fg'
                             : 'text-fg-3'
                       }`}
                     >
                       {line}
                     </div>
                   ))}
-                  <div className="pt-1 text-[10px] text-fg-3">Illustration. Real calls are on the track record.</div>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* ─── Under the hood ─── */}
+          {/* ─── Where the proof lives ─── */}
           <section className="space-y-6">
-            <div>
-              <Eyebrow>Under the hood</Eyebrow>
-              <h2 className="mt-1 text-2xl font-medium tracking-tight text-fg sm:text-3xl">
-                Arc keeps the money and the clock. Walrus keeps the record.
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Tile icon={<Link2 className="size-4" />} title="USDC on Arc" foot="CallLedger contract">
-                Each check is paid in USDC on Arc. The contract refunds failed checks, refuses reused payments and won’t
-                accept a grade before the window ends.
-              </Tile>
-              <Tile icon={<Database className="size-4" />} title="Records on Walrus via Morse" foot={WALRUS_NETWORK_LABEL}>
-                Each call is one Morse record: the verdict first, the grade added later as a new version. Old versions
-                stay readable, so nothing gets quietly rewritten.
-              </Tile>
-              <Tile icon={<Clock className="size-4 text-pos" />} title="Graded by real prices" foot="5-minute candles">
-                When the window closes, real price candles decide whether the danger line was hit. If prices are
-                unavailable, the call waits. It’s never guessed.
-              </Tile>
-              <Tile icon={<Sparkles className="size-4 text-pos" />} title="Memory, measured" foot="Brier score, with vs without">
-                Every call is scored twice: with RogueTrader’s memory of past blow-ups and without it. The record shows
-                whether remembering actually helps.
-              </Tile>
-            </div>
+            <h2 className="text-2xl font-medium tracking-tight text-fg sm:text-3xl">
+              Arc keeps the money and the clock. Walrus keeps the record.
+            </h2>
+            <dl className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
+              <LedgerRow
+                term="The money and the clock"
+                where={
+                  LEDGER ? (
+                    <a className="num underline hover:text-fg" href={`${arcTestnet.blockExplorers.default.url}/address/${LEDGER}`} target="_blank" rel="noreferrer">
+                      CallLedger {short(LEDGER, 4)} on Arc
+                    </a>
+                  ) : (
+                    'CallLedger contract on Arc'
+                  )
+                }
+              >
+                Each check is paid in USDC on Arc. The contract refunds failed checks, refuses reused payments and won’t accept a
+                grade before the window ends.
+              </LedgerRow>
+              <LedgerRow
+                term="The record"
+                where={
+                  PUBLICATION ? (
+                    <a className="num underline hover:text-fg" href={suiscanUrl('object', PUBLICATION)} target="_blank" rel="noreferrer">
+                      Morse {short(PUBLICATION, 4)} on {WALRUS_NETWORK_LABEL}
+                    </a>
+                  ) : (
+                    `Morse on ${WALRUS_NETWORK_LABEL}`
+                  )
+                }
+              >
+                Each call is one Morse record: the verdict first, the grade added later as a new version. Old versions stay
+                readable, so nothing gets quietly rewritten.
+              </LedgerRow>
+              <LedgerRow term="The grade" where="Real 5-minute price candles">
+                When the window closes, real price candles decide whether the danger line was hit. If prices are unavailable, the
+                call waits. It’s never guessed.
+              </LedgerRow>
+              <LedgerRow term="The memory" where="Error score, with and without it">
+                Every call is scored twice: with RogueTrader’s memory of past blow-ups and without it. The record shows whether
+                remembering actually helps.
+              </LedgerRow>
+            </dl>
           </section>
 
           {/* ─── Record + CTA ─── */}
@@ -375,18 +405,27 @@ export function CheckPage() {
               </div>
               {score ? <ScoreStrip s={score} /> : <p className="text-sm text-fg-3">Loading the record…</p>}
             </Card>
-            <div className="relative flex flex-col items-center justify-between gap-8 overflow-hidden rounded-3xl border border-line bg-raised/60 p-8 text-center sm:flex-row sm:p-12 sm:text-left">
-              <div className="max-w-xl space-y-2">
-                <h2 className="text-2xl font-medium tracking-tight text-fg sm:text-3xl">Make it commit before you do</h2>
-                <p className="text-sm leading-relaxed text-fg-2">
-                  Type a trade, pay 0.05 USDC on Arc Testnet, and get a verdict that’s locked, graded and public.
-                </p>
-              </div>
-              <button type="button" onClick={scrollToCheck} className={primaryBtn}>
-                Check a trade
-                <ArrowRight className="size-4" />
-              </button>
-            </div>
+            {latestGraded?.requestId && latestGraded.grade && (
+              <a
+                href={`/verify/${latestGraded.requestId}`}
+                className="flex flex-col gap-3 rounded-xl border border-line bg-card p-5 transition-colors hover:border-line-2 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="space-y-1">
+                  <div className="text-xs text-fg-3">Latest graded call, record #{latestGraded.entryId}</div>
+                  <div className="text-sm text-fg">
+                    {latestGraded.verdict.side} {latestGraded.verdict.asset}: asked {latestGraded.verdict.proposedLeverage}x, capped at{' '}
+                    {latestGraded.verdict.cappedLeverage}x, said {latestGraded.verdict.confidenceWithMemory}% chance to survive.{' '}
+                    <strong className={latestGraded.grade.outcome === 'blew_up' ? 'text-neg' : 'text-pos'}>
+                      {latestGraded.grade.outcome === 'blew_up' ? 'It blew up.' : 'It survived.'}
+                    </strong>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 text-sm font-medium text-fg underline">
+                  Verify it yourself
+                  <ArrowRight className="size-4" aria-hidden />
+                </span>
+              </a>
+            )}
           </section>
         </div>
       )}
@@ -394,15 +433,14 @@ export function CheckPage() {
   );
 }
 
-function Tile({ icon, title, foot, children }: { icon: ReactNode; title: string; foot: string; children: ReactNode }) {
+function LedgerRow({ term, where, children }: { term: string; where: ReactNode; children: ReactNode }) {
   return (
-    <div className="space-y-3 rounded-2xl border border-line bg-card p-5 transition-colors hover:border-line-2">
-      <div className="flex size-9 items-center justify-center rounded-xl border border-line bg-raised text-fg">{icon}</div>
-      <div className="space-y-1">
-        <h3 className="text-base font-medium text-fg">{title}</h3>
-        <p className="text-xs leading-relaxed text-fg-2">{children}</p>
-      </div>
-      <div className="border-t border-line/60 pt-2 font-mono text-[11px] text-fg-3">{foot}</div>
+    <div className="grid grid-cols-1 gap-2 p-5 sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-6">
+      <dt className="space-y-0.5">
+        <div className="text-base font-medium text-fg">{term}</div>
+        <div className="text-xs text-fg-3">{where}</div>
+      </dt>
+      <dd className="text-sm leading-relaxed text-fg-2">{children}</dd>
     </div>
   );
 }
@@ -410,7 +448,7 @@ function Tile({ icon, title, foot, children }: { icon: ReactNode; title: string;
 function QuoteCard({ quote, busy, step, onPay }: { quote: Quote; busy: boolean; step: string | null; onPay: () => void }) {
   const p = quote.parsed;
   return (
-    <Card className="space-y-4 shadow-sm">
+    <Card className="space-y-4">
       <div className="text-sm font-medium">2. Pay and lock the check</div>
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <Field label="Trade">
@@ -436,7 +474,7 @@ function QuoteCard({ quote, busy, step, onPay }: { quote: Quote; busy: boolean; 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="font-mono text-[11px] uppercase tracking-wider text-fg-3">{label}</dt>
+      <dt className="text-xs text-fg-3">{label}</dt>
       <dd className="mt-0.5">{children}</dd>
     </div>
   );
@@ -446,10 +484,10 @@ function VerdictCard({ res, payTxUrl }: { res: LockedResponse; payTxUrl: string 
   const v = res.verdict;
   const capped = v.cappedLeverage < v.proposedLeverage;
   return (
-    <Card className="space-y-5 border-pos/40 shadow-sm">
+    <Card className="space-y-5 border-line-2">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="font-mono text-[11px] uppercase tracking-wider text-pos">Locked before you saw it</div>
+          <div className="text-sm text-fg-2">Locked before you saw it</div>
           <div className="mt-1 text-2xl font-medium">
             {capped ? (
               <>
@@ -485,7 +523,7 @@ function VerdictCard({ res, payTxUrl }: { res: LockedResponse; payTxUrl: string 
         <Field label="Graded at">{when(v.windowEndsAt)}</Field>
       </dl>
 
-      <div className="rounded-xl border border-line bg-raised/60 p-3 text-xs text-fg-2">
+      <div className="rounded-lg bg-raised p-3 text-sm text-fg-2">
         <strong className="text-fg">How to read this:</strong> if the price touches the danger line before the window ends,
         this call counts as a blow-up. Either way, the grade is added to the same record and scored, so a confident wrong
         call hurts the track record.
@@ -496,30 +534,32 @@ function VerdictCard({ res, payTxUrl }: { res: LockedResponse; payTxUrl: string 
           Paid on Arc:{' '}
           <a className="underline" href={payTxUrl} target="_blank" rel="noreferrer">
             payment
-          </a>{' '}
-          · Locked on Arc:{' '}
-          <a className="underline" href={res.proof.arcAnchorTxUrl} target="_blank" rel="noreferrer">
+          </a>
+        </li>
+        <li>
+          Locked on Arc:{' '}
+          <a className="num underline" href={res.proof.arcAnchorTxUrl} target="_blank" rel="noreferrer">
             {short(res.proof.arcAnchorTx)}
-          </a>{' '}
-          · Stored on {WALRUS_NETWORK_LABEL}:{' '}
+          </a>
+        </li>
+        <li>
+          Stored on {WALRUS_NETWORK_LABEL}:{' '}
           <a className="underline" href={res.proof.suiTxUrl} target="_blank" rel="noreferrer">
             record #{res.proof.morseEntryId}
           </a>
         </li>
         <li>
           Memory: {res.inputs.recall.source === 'live_relayer' ? 'live Walrus Memory' : 'local index'}
-          {res.inputs.recall.note ? ` (${res.inputs.recall.note})` : ''}
-          {res.inputs.navi && (
-            <>
-              {' '}
-              · NAVI borrow:{' '}
-              {res.inputs.navi.borrowUtilizationPct === null
-                ? `unavailable (${res.inputs.navi.source})`
-                : `${res.inputs.navi.borrowUtilizationPct.toFixed(1)}% (${res.inputs.navi.source})`}
-            </>
-          )}{' '}
-          · Rules {res.inputs.policyVersion}
+          {res.inputs.recall.note ? ` (${res.inputs.recall.note})` : ''}. Rules {res.inputs.policyVersion}.
         </li>
+        {res.inputs.navi && (
+          <li>
+            NAVI borrow:{' '}
+            {res.inputs.navi.borrowUtilizationPct === null
+              ? `unavailable (${res.inputs.navi.source})`
+              : `${res.inputs.navi.borrowUtilizationPct.toFixed(1)}% (${res.inputs.navi.source})`}
+          </li>
+        )}
       </ul>
     </Card>
   );

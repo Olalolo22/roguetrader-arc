@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { Scoreboard } from '../services/callRecord.ts';
 import { api, type IndexedCallJson } from './api.ts';
-import { Card, Eyebrow, ScoreStrip, Shell, when } from './ui.tsx';
+import { Card, ScoreStrip, Shell, when } from './ui.tsx';
 
 export function RecordPage() {
   const [data, setData] = useState<{ calls: IndexedCallJson[]; scoreboard: Scoreboard } | null>(null);
@@ -16,7 +16,6 @@ export function RecordPage() {
     <Shell active="record">
       <div className="space-y-6">
         <div className="space-y-1">
-          <Eyebrow>Track record</Eyebrow>
           <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Every call, wins and blow-ups</h1>
           <p className="text-sm text-fg-2">
             Every paid check, locked before the outcome was known. Only calls locked on Arc count. Open any of them to verify it
@@ -28,7 +27,7 @@ export function RecordPage() {
         {data && (
           <>
             <Card><ScoreStrip s={data.scoreboard} /></Card>
-            <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
+            <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
               {data.calls.length === 0 && <p className="p-5 text-sm text-fg-3">No calls yet.</p>}
               {data.calls.map((c) => {
                 const g = c.grade;
@@ -42,20 +41,29 @@ export function RecordPage() {
                       ? 'Survived'
                       : 'Ungraded';
                 const tone = g?.outcome === 'blew_up' ? 'text-neg' : g?.outcome === 'survived' ? 'text-pos' : 'text-fg-3';
-                return (
-                  <a key={c.entryId} href={c.requestId ? `/verify/${c.requestId}` : undefined} className="flex items-center justify-between gap-3 p-4 hover:bg-raised">
+                const row = (
+                  <>
                     <div className="min-w-0">
                       <div className="text-sm">
-                        {c.verdict.side} {c.verdict.asset} · asked {c.verdict.proposedLeverage}x, capped {c.verdict.cappedLeverage}x ·{' '}
-                        {c.verdict.confidenceWithMemory}% survive
+                        {c.verdict.side} {c.verdict.asset}: asked {c.verdict.proposedLeverage}x, capped at {c.verdict.cappedLeverage}x,{' '}
+                        {c.verdict.confidenceWithMemory}% chance to survive
                       </div>
                       <div className="text-xs text-fg-3">
-                        #{c.entryId} · {when(c.verdict.createdAt)}
-                        {c.problem && <span className="text-neg"> · {c.problem}</span>}
+                        Record #{c.entryId}, {when(c.verdict.createdAt)}
+                        {c.problem && <span className="text-neg">. {c.problem}</span>}
                       </div>
                     </div>
                     <div className={`shrink-0 text-sm ${tone}`}>{label}</div>
+                  </>
+                );
+                return c.requestId ? (
+                  <a key={c.entryId} href={`/verify/${c.requestId}`} className="flex items-center justify-between gap-3 p-4 hover:bg-raised">
+                    {row}
                   </a>
+                ) : (
+                  <div key={c.entryId} className="flex items-center justify-between gap-3 p-4">
+                    {row}
+                  </div>
                 );
               })}
             </div>

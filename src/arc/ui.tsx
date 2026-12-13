@@ -25,7 +25,7 @@ export function Shell({
   const [theme, toggle] = useTheme();
   return (
     <div className="flex min-h-screen flex-col bg-page text-fg">
-      <header className="sticky top-0 z-40 border-b border-line bg-page/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-page">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6">
           <a href="/" className="text-base font-medium tracking-tight text-fg">
             RogueTrader
@@ -36,7 +36,7 @@ export function Shell({
                 key={n.id}
                 href={n.href}
                 aria-current={active === n.id ? 'page' : undefined}
-                className={`h-8 shrink-0 rounded-lg px-2.5 text-sm leading-8 transition-colors duration-150 sm:px-3 ${
+                className={`h-11 shrink-0 rounded-md px-2.5 text-sm leading-[44px] transition-colors duration-150 sm:px-3 ${
                   active === n.id ? 'active-surface font-medium text-fg' : 'text-fg-2 hover:text-fg'
                 }`}
               >
@@ -45,15 +45,15 @@ export function Shell({
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <span className="keycap hidden md:inline-flex" title="Payments on Arc Testnet, records via Morse">
+            <span className="hidden items-center gap-2 text-xs text-fg-2 md:inline-flex" title="Payments on Arc Testnet, records via Morse">
               <span className="live-dot" aria-hidden />
-              Arc Testnet · {WALRUS_NETWORK_LABEL}
+              Arc Testnet and {WALRUS_NETWORK_LABEL}
             </span>
             <button
               type="button"
               onClick={toggle}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-line text-fg-2 transition-colors hover:border-line-2 hover:text-fg"
+              className="flex size-11 cursor-pointer items-center justify-center rounded-md border border-line text-fg-2 transition-colors hover:border-line-2 hover:text-fg"
             >
               {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
@@ -72,11 +72,7 @@ export function Shell({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl border border-line bg-card p-5 sm:p-6 ${className}`}>{children}</section>;
-}
-
-export function Eyebrow({ children }: { children: ReactNode }) {
-  return <div className="font-mono text-xs uppercase tracking-wider text-pos">{children}</div>;
+  return <section className={`rounded-xl border border-line bg-card p-5 sm:p-6 ${className}`}>{children}</section>;
 }
 
 export function Tick({ ok, children }: { ok: boolean | null; children: ReactNode }) {
@@ -95,7 +91,7 @@ export function Tick({ ok, children }: { ok: boolean | null; children: ReactNode
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <div>
-      <div className="font-mono text-[11px] uppercase tracking-wider text-fg-3">{label}</div>
+      <div className="text-xs text-fg-3">{label}</div>
       <div className="num mt-0.5 text-xl font-medium text-fg">{value}</div>
       {hint && <div className="text-xs text-fg-3">{hint}</div>}
     </div>
@@ -129,6 +125,6 @@ export function explorerSuiObject(id: string) {
 }
 
 export const primaryBtn =
-  'group inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-fg px-5 text-sm font-medium text-page shadow-[0_4px_16px_rgba(0,0,0,0.15)] transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
+  'group inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-fg px-5 text-sm font-medium text-page transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
 export const secondaryBtn =
-  'inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-raised/80 px-4 text-sm font-medium text-fg-2 transition-all duration-150 hover:border-line-2 hover:text-fg';
+  'inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line-2 bg-raised px-4 text-sm font-medium text-fg-2 transition-all duration-150 hover:border-line-2 hover:text-fg';

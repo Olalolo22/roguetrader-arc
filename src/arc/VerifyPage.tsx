@@ -8,7 +8,7 @@ import { arcTestnet, ledgerAddress, readCall, type OnChainCall } from '../servic
 import { brier } from '../services/callRecord.ts';
 import { morseReadContext, readStoredCall, type StoredCall } from '../services/morseRead.ts';
 import { api, type IndexedCallJson } from './api.ts';
-import { Card, Eyebrow, Shell, Tick, when } from './ui.tsx';
+import { Card, primaryBtn, secondaryBtn, Shell, Tick, when } from './ui.tsx';
 
 type State =
   | { kind: 'loading' }
@@ -73,7 +73,6 @@ export function VerifyPage({ requestId }: { requestId: Hex }) {
     <Shell active="verify">
       <div className="space-y-6">
         <div className="space-y-1">
-          <Eyebrow>Verify</Eyebrow>
           <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Check this call yourself</h1>
           <p className="text-sm text-fg-2">Your browser reads Arc and Walrus directly. RogueTrader's server isn't involved.</p>
           <p className="break-all font-mono text-xs text-fg-3">{requestId}</p>
@@ -85,7 +84,7 @@ export function VerifyPage({ requestId }: { requestId: Hex }) {
           <Card className="space-y-3">
             <p className="text-sm text-neg">{state.message}</p>
             {state.canUseServer && (
-              <button onClick={useServer} className="btn-primary rounded-lg px-3 py-2 text-sm">
+              <button onClick={useServer} className={secondaryBtn}>
                 Use RogueTrader's server check instead (less independent)
               </button>
             )}
@@ -187,7 +186,7 @@ function Ready({
       {due && (
         <Card className="space-y-2">
           <p className="text-sm text-fg-2">The window has closed. Anyone can trigger the grade; it uses real prices and can't be redone.</p>
-          <button onClick={onGrade} disabled={!!grading && grading.startsWith('Fetching')} className="btn-primary rounded-lg px-3 py-2 text-sm disabled:opacity-60">
+          <button onClick={onGrade} disabled={!!grading && grading.startsWith('Fetching')} className={primaryBtn}>
             Grade it now
           </button>
           {grading && <p className="text-xs text-fg-3">{grading}</p>}

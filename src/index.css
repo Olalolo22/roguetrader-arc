@@ -1,32 +1,9 @@
 @import "tailwindcss";
 
-/* ─── TYPOGRAPHY: AEONIK WITH PLUS JAKARTA SANS NEU-GROTESK TWIN ─── */
-@font-face {
-  font-family: 'Aeonik';
-  src: local('Aeonik'), local('Aeonik-Regular'), local('Aeonik Pro'),
-       url('/fonts/Aeonik-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Aeonik';
-  src: local('Aeonik Medium'), local('Aeonik-Medium'), local('Aeonik Pro Medium'),
-       url('/fonts/Aeonik-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Aeonik';
-  src: local('Aeonik Bold'), local('Aeonik-Bold'), local('Aeonik Pro Bold'),
-       url('/fonts/Aeonik-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* ─── TYPOGRAPHY ───
+   Atkinson Hyperlegible Next + Mono (loaded in index.html). Built by the Braille
+   Institute so 1/l/I and 0/O can't be mixed up: the page reads out prices,
+   leverage and 64-character IDs, so that matters more than style here. */
 
 /* ─── COLOR TOKENS: GRAPHITE DARK (DEFAULT) + CRISP PAPER LIGHT ─── */
 :root {
@@ -36,11 +13,11 @@
   --color-raised: #232325;
   --color-fg: #ededed;
   --color-fg-2: #a1a1a6;
-  --color-fg-3: #85858b;
+  --color-fg-3: #8c8c92; /* 5.51 page, 5.25 card, 4.69 raised */
   --color-line: rgb(237 237 237 / 0.08);
   --color-line-2: rgb(237 237 237 / 0.14);
   --color-pos: #4cc38a;
-  --color-neg: #e5484d;
+  --color-neg: #ef5f63; /* 5.42 card, 4.85 raised */
   --btn-bg: #ededed;
   --btn-fg: #141415;
   --btn-hover: #ffffff;
@@ -54,10 +31,10 @@
   --color-raised: #eeeff2;
   --color-fg: #121316;
   --color-fg-2: #52545e;
-  --color-fg-3: #868894;
+  --color-fg-3: #66686f; /* 5.15 page, 5.56 card, 4.84 raised */
   --color-line: rgb(0 0 0 / 0.08);
   --color-line-2: rgb(0 0 0 / 0.14);
-  --color-pos: #13854e;
+  --color-pos: #0f7a46; /* 5.00 page, 5.39 card, 4.69 raised */
   --color-neg: #c92a2a;
   --btn-bg: #121316;
   --btn-fg: #ffffff;
@@ -67,8 +44,8 @@
 
 /* RogueTrader — late-night execution desk or clean clinical desk. */
 @theme {
-  --font-sans: "Aeonik", "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-deep: var(--color-deep);
   --color-page: var(--color-page);
@@ -105,8 +82,8 @@ body {
   margin: 0;
   min-width: 320px;
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 16px;
+  line-height: 1.5;
   background: var(--color-page);
   overflow-x: hidden;
   transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
@@ -178,7 +155,6 @@ body {
   height: 6px;
   border-radius: 9999px;
   background: var(--color-pos);
-  animation: live 2.4s var(--ease-out) infinite;
 }
 @keyframes live {
   50% {
@@ -187,18 +163,45 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise,
-  .live-dot {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
+/* Focus ring in the text colour: 15.7:1 dark, 17.2:1 light. */
+a:focus-visible,
 input:focus-visible,
 button:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--color-line-2);
+  outline: 2px solid var(--color-fg);
   outline-offset: 2px;
+}
+
+/* Example-trade buttons: a full 44px tap target. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-raised);
+  color: var(--color-fg);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-out);
+}
+.chip:hover {
+  border-color: var(--color-fg-3);
+}
+.chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 /* ─── WABI LIQUID GLASS SPECULAR & REACTOR ANIMATIONS ─── */
