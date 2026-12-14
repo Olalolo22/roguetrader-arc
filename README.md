@@ -13,7 +13,7 @@ Built for the **Arc + Walrus Challenge**: USDC moves on Arc, and every record is
 | 30-day test on past prices (kept separate) | [roguetrader-arc.vercel.app/replay](https://roguetrader-arc.vercel.app/replay) |
 | CallLedger contract (Arc Testnet) | [`0xb0E25B2918C365e87244c58680c3Bb372D73E215`](https://explorer.testnet.arc.io/address/0xb0E25B2918C365e87244c58680c3Bb372D73E215) |
 | Morse publication `roguetrader-calls` (Walrus Mainnet) | [`0x0027a8ac…b2ddcba`](https://suiscan.xyz/mainnet/object/0x0027a8acf2c5b7c7d9b9c842eaed4dce6ecf520eaeeecdfb07da10d4db2ddcba) |
-| Demo video | _added at submission_ |
+| Demo video (under 2 min) | [youtu.be/-rmbWexJ7hA](https://youtu.be/-rmbWexJ7hA) |
 
 ## Where it stands (13 Dec 2026)
 
